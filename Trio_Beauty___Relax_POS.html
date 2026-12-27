@@ -42,7 +42,6 @@
   </style>
 </head>
 <body class="bg-zinc-100 text-[#111111] pb-24">
-
   <!-- TOP STICKY HEADER -->
   <header class="sticky top-0 z-30 bg-[#111111] text-white border-b-2 border-[#FFD000] shadow-md">
     <div class="app-shell px-3 py-2 flex items-center justify-between gap-2">
@@ -60,10 +59,8 @@
       </button>
     </div>
   </header>
-
   <!-- MAIN CONTAINER -->
   <main class="app-shell px-3 pt-3">
-
     <!-- ==================== TAB 1: ຂາຍໜ້າຮ້ານ (POS) ==================== -->
     <section id="tab-pos" class="space-y-2.5">
       <!-- Language Switcher + Custom Button -->
@@ -80,20 +77,16 @@
           + ກຳນົດເອງ
         </button>
       </div>
-
       <!-- Search -->
       <div class="relative">
         <input type="text" id="menuSearch" oninput="renderMenu()" placeholder="🔍 ຄົ້ນຫາຊື່ບໍລິການ..." class="w-full bg-white border border-zinc-300 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold focus:outline-none focus:border-[#111111]" />
         <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black text-xs font-bold">✕</button>
       </div>
-
       <!-- Category Tabs (Exact Order, Highlight first 4) -->
       <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
       <!-- Menu Cards -->
       <div id="menuList" class="space-y-2 pb-52"></div>
     </section>
-
     <!-- ==================== TAB 2: ຂຶ້ນວຽກ (STAFF WORK) ==================== -->
     <section id="tab-work" class="hidden space-y-3 pb-6">
       <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2.5">
@@ -101,13 +94,11 @@
           <h2 class="text-sm font-extrabold text-[#111111]">👩‍💼 ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ</h2>
           <input type="date" id="workDateInput" onchange="onDateChange(this.value)" class="bg-zinc-100 border border-zinc-300 rounded-xl px-2 py-1 text-xs font-extrabold" />
         </div>
-
         <div class="grid grid-cols-3 gap-1.5">
           <button onclick="handleGoogleSheetExport()" class="bg-emerald-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">🟢 Google Sheet</button>
           <button onclick="exportExcelXlsx()" class="bg-[#111111] text-[#FFD000] border border-[#FFD000] rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📊 Excel</button>
           <button onclick="openPdfReportModal()" class="bg-red-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📄 PDF</button>
         </div>
-
         <div class="overflow-x-auto rounded-xl border border-zinc-200">
           <table class="w-full text-[11px]">
             <thead class="bg-[#111111] text-[#FFD000]">
@@ -122,7 +113,6 @@
           </table>
         </div>
       </div>
-
       <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold text-[#111111]">🧾 ລາຍການຂຶ້ນວຽກປະຈຳວັນ (ຈາກການຂາຍ)</h3>
@@ -131,7 +121,6 @@
         <div id="workLogList" class="space-y-1.5"></div>
       </div>
     </section>
-
     <!-- ==================== TAB 3: ບັນຊີ (ACCOUNTING) ==================== -->
     <section id="tab-account" class="hidden space-y-3 pb-6">
       <div class="bg-[#111111] text-white rounded-2xl p-3.5 border-2 border-[#FFD000] shadow-sm space-y-2.5">
@@ -143,14 +132,12 @@
           </div>
           <input type="date" id="accDateInput" onchange="onDateChange(this.value)" class="bg-zinc-900 text-white border border-zinc-700 rounded-xl px-2 py-1.5 text-xs font-extrabold" />
         </div>
-
         <div class="grid grid-cols-3 gap-1.5">
           <button onclick="handleGoogleSheetExport()" class="bg-emerald-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">🟢 Google Sheet</button>
           <button onclick="exportExcelXlsx()" class="bg-[#FFD000] text-[#111111] rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📊 Excel (.xlsx)</button>
           <button onclick="openPdfReportModal()" class="bg-red-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📄 PDF (A4)</button>
         </div>
       </div>
-
       <!-- Total Received -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">💵 ຍອດຮັບເງິນລວມ (ແຍກຊ່ອງທາງ)</h3>
@@ -161,7 +148,6 @@
           <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ເງິນໂອນ (ບາດ)</div><div id="accRecTransThb" class="font-extrabold mt-0.5">0 ฿</div></div>
         </div>
       </div>
-
       <!-- Expenses -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">📤 ບັນທຶກຄ່າໃຊ້ຈ່າຍປະຈຳວັນ</h3>
@@ -180,7 +166,6 @@
         </div>
         <div id="expenseList" class="space-y-1.5 pt-1"></div>
       </div>
-
       <!-- Net Remaining Balance -->
       <div class="bg-[#FFF9DB] border-2 border-[#111111] rounded-2xl p-3 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">🏦 ຍອດເງິນຍັງເຫຼືອປະຈຳວັນ (ຮັບ - ຈ່າຍ)</h3>
@@ -191,14 +176,12 @@
           <div class="bg-white border border-zinc-300 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ຍັງເຫຼືອ ໂອນ (ບາດ)</div><div id="accBalTransThb" class="font-extrabold mt-0.5">0 ฿</div></div>
         </div>
       </div>
-
       <!-- Daily Sales List -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">🧾 ລາຍການຂາຍປະຈຳວັນ</h3>
         <div id="dailySalesList" class="space-y-2"></div>
       </div>
     </section>
-
     <!-- ==================== TAB 4: ຕັ້ງຄ່າ (SETTINGS) ==================== -->
     <section id="tab-settings" class="hidden space-y-3 pb-6">
       <!-- Bluetooth Thermal Printer -->
@@ -223,7 +206,6 @@
           <input type="checkbox" id="setAutoPrintBt" onchange="saveBtAutoPrint()" class="w-4 h-4 accent-[#111111]" />
         </label>
       </div>
-
       <!-- Google Sheet Sync -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
         <div class="flex items-center justify-between">
@@ -237,7 +219,6 @@
         </label>
         <button onclick="saveGsheetSettings()" class="w-full bg-emerald-600 text-white rounded-xl py-2 text-xs font-extrabold active:scale-95">💾 ບັນທຶກ Google Sheet</button>
       </div>
-
       <!-- Store Info & Exchange Rate -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">⚙️ ຂໍ້ມູນຮ້ານ &amp; ເລດເງິນ</h3>
@@ -247,7 +228,6 @@
         <div><label class="text-[10px] font-bold text-zinc-500">ເບີໂທ</label><input type="text" id="setStoreTel" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
         <button onclick="saveStoreSettings()" class="w-full bg-[#111111] text-[#FFD000] rounded-xl py-2.5 text-xs font-extrabold active:scale-95">💾 ບັນທຶກຂໍ້ມູນຮ້ານ</button>
       </div>
-
       <!-- Staff Management -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">👩‍💼 ຈັດການພະນັກງານ</h3>
@@ -257,7 +237,6 @@
         </div>
         <div id="settingsStaffList" class="flex flex-wrap gap-1.5"></div>
       </div>
-
       <!-- Menu Management -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
         <div class="flex items-center justify-between">
@@ -278,7 +257,6 @@
         </div>
         <button onclick="addMenuItem()" class="w-full bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl py-2 text-xs font-extrabold">+ ເພີ່ມເມນູ</button>
       </div>
-
       <!-- Data Backup & Clear -->
       <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
         <h3 class="text-xs font-extrabold text-[#111111]">🗄️ ສຳຮອງ &amp; ລ້າງຂໍ້ມູນ</h3>
@@ -289,7 +267,6 @@
       </div>
     </section>
   </main>
-
   <!-- STICKY CART / SALES BOX (🛒 ຫ້ອງຂາຍ) -->
   <div id="salesBox" class="hidden fixed bottom-16 left-0 right-0 z-20 px-3">
     <div class="app-shell bg-[#111111] text-white rounded-2xl border-2 border-[#FFD000] shadow-2xl p-3 space-y-2">
@@ -318,7 +295,6 @@
       </div>
     </div>
   </div>
-
   <!-- BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#111111] border-t-2 border-[#FFD000]">
     <div class="app-shell grid grid-cols-4">
@@ -336,7 +312,6 @@
       </button>
     </div>
   </nav>
-
   <!-- QUICK SALE POP-UP MODAL -->
   <div id="quickSaleModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-3">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden border-t-4 border-[#FFD000] shadow-2xl">
@@ -352,7 +327,6 @@
           <input type="text" id="qsCustomName" placeholder="ຊື່ລາຍການບໍລິການ..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-bold" />
           <input type="number" id="qsCustomPrice" oninput="updateQsLiveTotal()" placeholder="ລາຄາ (ກີບ)..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-extrabold" />
         </div>
-
         <div id="qsVariantsSection" class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold">1. ເລືອກແພັກເກດ / ຈຳນວນ</span>
@@ -368,7 +342,6 @@
             <input type="number" id="qsVariantSpecialInput" oninput="clearFieldError(this); updateQsLiveTotal()" placeholder="ພິມຈຳນວນເງິນກີບເອງ (> 0)..." class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2 text-sm font-extrabold focus:outline-none" />
           </div>
         </div>
-
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold">2. ພະນັກງານບໍລິການ (ເລືອກໄດ້ຫຼາຍຄົນ)</span>
@@ -380,7 +353,6 @@
             <select id="qsSalesStaff" class="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-1.5 text-xs font-bold"></select>
           </div>
         </div>
-
         <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-2.5 space-y-2">
           <div class="text-xs font-extrabold">3. ➕ ເພີ່ມບໍລິການອື່ນ / ອອບຊັ້ນເສີມ</div>
           <div class="flex gap-1.5">
@@ -389,12 +361,11 @@
           </div>
           <div class="flex gap-1.5">
             <input type="text" id="qsAddonCustomName" placeholder="ຊື່ອອບຊັ້ນເສີມ..." class="flex-1 bg-white border border-zinc-300 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold" />
-            <input type="number" id="qsAddonCustomPrice" placeholder="ລາຄາ (₭)" class="w-24 bg-white border border-zinc-300 rounded-xl px-2 py-1.5 text-[11px] font-bold" />
+            <input type="number" id="qsAddonCustomPrice" placeholder="ລາຄາ (₭)" class="w-24 bg-white border border-zinc-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold" />
             <button onclick="addQsCustomAddon()" class="shrink-0 bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold">+</button>
           </div>
           <div id="qsAddonList" class="space-y-1"></div>
         </div>
-
         <div class="space-y-2">
           <div class="text-xs font-extrabold">4. ປະເພດລູກຄ້າ / ການຂາຍຄອສ</div>
           <div class="grid grid-cols-4 gap-1.5">
@@ -444,7 +415,6 @@
       </div>
     </div>
   </div>
-
   <!-- CHECKOUT MODAL -->
   <div id="checkoutModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-3">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[94vh] flex flex-col overflow-hidden border-t-4 border-[#FFD000] shadow-2xl">
@@ -464,12 +434,10 @@
             </div>
           </div>
         </div>
-
         <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-2.5">
           <label for="chkSpecialPrice" class="text-[11px] font-extrabold block mb-1">🏷️ ລາຄາພິເສດ (ພິມເອງ - ກີບ)</label>
           <input type="number" id="chkSpecialPrice" oninput="onChkSpecialPriceInput()" placeholder="ປ່ອຍວ່າງຖ້າໃຊ້ລາຄາປົກກະຕິ..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-extrabold" />
         </div>
-
         <div class="space-y-2">
           <div class="text-xs font-extrabold">ປະເພດລູກຄ້າ</div>
           <div class="grid grid-cols-4 gap-1.5">
@@ -508,17 +476,14 @@
             <input type="tel" id="walkinPhone" placeholder="ເບີໂທ (ບໍ່ບັງຄັບ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
           </div>
         </div>
-
         <div class="space-y-1.5">
           <div class="text-xs font-extrabold">ພະນັກງານບໍລິການ (ເລືອກໄດ້ຫຼາຍຄົນ)</div>
           <div id="chkStaffChips" class="flex flex-wrap gap-1.5"></div>
         </div>
-
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="optOpenCard" placeholder="ເປີດບັດ (ຖ້າມີ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold" />
           <input type="text" id="optFreeMember" placeholder="ສມຊ ຟຣີ (ຖ້າມີ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold" />
         </div>
-
         <div class="space-y-2">
           <div class="text-xs font-extrabold">💰 ຊ່ອງທາງຮັບເງິນ (4 ຊ່ອງທາງ)</div>
           <div class="grid grid-cols-2 gap-2">
@@ -552,7 +517,6 @@
       </div>
     </div>
   </div>
-
   <!-- RECEIPT MODAL (58mm / 80mm THERMAL + BLUETOOTH / RAWBT / PNG / PRINT) -->
   <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-3">
     <div class="bg-white w-full max-w-[480px] rounded-3xl max-h-[95vh] flex flex-col overflow-hidden border-2 border-[#111111] shadow-2xl">
@@ -607,7 +571,6 @@
       </div>
     </div>
   </div>
-
   <!-- GOOGLE SHEET MODAL -->
   <div id="gsheetModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-3">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden border-t-4 border-emerald-500 shadow-2xl">
@@ -632,7 +595,6 @@
       </div>
     </div>
   </div>
-
   <!-- A4 PDF REPORT MODAL -->
   <div id="pdfReportModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white w-full max-w-2xl rounded-3xl max-h-[94vh] flex flex-col overflow-hidden border-2 border-[#111111] shadow-2xl">
@@ -649,7 +611,6 @@
       </div>
     </div>
   </div>
-
   <!-- CONFIRM MODAL & TOAST -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-4 border-2 border-[#111111] shadow-2xl space-y-3">
@@ -661,15 +622,14 @@
     </div>
   </div>
   <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-[#FFD000] border-2 border-[#FFD000] px-4 py-2 rounded-2xl text-xs font-extrabold shadow-2xl max-w-[92vw] text-center"></div>
-
   <script>
     // =========================================================================
     // 1. CONSTANTS & EXACT 105 MENU ITEMS (55 LAO + 50 ENGLISH)
     // =========================================================================
     const STORAGE_KEY = 'trio_pos_v14_complete';
+    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbyKnZwyKsZ316Psd4kB4mCqT5T-obaXAVesytyBjzV4SL74ymeWPxok-effCUnpLorfpw/exec';
     const CATEGORIES = ['ສະ/ຈັດຊົງ', 'ສະປາໜ້າ', 'ຜິວໜ້າພິເສດ', 'ເລເຊີ້', 'HIFU', 'ເລັບ & ຂົນຕາ', 'ຜົມຍິງ', 'ຜົມຊາຍ', 'ທັງໝົດ'];
     const PRIMARY_CATS = ['ສະ/ຈັດຊົງ', 'ສະປາໜ້າ', 'ຜິວໜ້າພິເສດ', 'ເລເຊີ້'];
-
     const DEFAULT_LAO_MENU = [
       // ສະ/ຈັດຊົງ (8)
       { id: 'l1', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມທົ່ວໄປ', variants: [{ l: '1 ຄັ້ງ', p: 49000 }] },
@@ -735,7 +695,6 @@
       { id: 'l54', cat: 'ຜົມຊາຍ', name: 'ຍ້ອມຜົມຊາຍ', variants: [{ l: '1 ຄັ້ງ', p: 500000 }] },
       { id: 'l55', cat: 'ຜົມຊາຍ', name: 'ຍືດຜົມຊາຍ', variants: [{ l: '1 ຄັ້ງ', p: 500000 }] }
     ];
-
     const DEFAULT_ENG_MENU = [
       // ສະ/ຈັດຊົງ (7)
       { id: 'e1', cat: 'ສະ/ຈັດຊົງ', name: 'Hair Wash From (ສະຜົມ 2 ນໍ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 49000 }] },
@@ -796,7 +755,6 @@
       { id: 'e49', cat: 'ຜົມຊາຍ', name: "Men's Hair Coloring (ຍ້ອມຜົມຊາຍ)", variants: [{ l: '1 ຄັ້ງ', p: 600000 }] },
       { id: 'e50', cat: 'ຜົມຊາຍ', name: "Men's Hair Straightening (ຍືດຜົມຊາຍ)", variants: [{ l: '1 ຄັ້ງ', p: 600000 }] }
     ];
-
     // =========================================================================
     // 2. STATE & PERSISTENCE
     // =========================================================================
@@ -813,12 +771,11 @@
       sales: [],
       workLogs: [],
       expenses: [],
-      googleSheetUrl: '',
-      autoSyncSheet: false,
+      googleSheetUrl: DEFAULT_GSHEET_URL,
+      autoSyncSheet: true,
       paperSize: '58',
       autoPrintBt: false
     };
-
     let currentTab = 'pos';
     let priceList = 'lao';
     let selectedCat = 'ສະ/ຈັດຊົງ';
@@ -831,7 +788,6 @@
     let lastActivePayField = 'payCashLak';
     let qsState = { isCustom: false, item: null, variantIdx: 0, isSpecialVariant: false, qty: 1, serviceStaff: [], salesStaff: '', addons: [], customerType: 'ວອກອິນ' };
     let currentReceiptSale = null;
-
     // Bluetooth Printer State
     let btDevice = null;
     let btChar = null;
@@ -842,12 +798,10 @@
       '0000ffe0-0000-1000-8000-00805f9b34fb',
       'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
     ];
-
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -858,12 +812,13 @@
           if (!state.staff || !state.staff.length) state.staff = ['ເປ້', 'ຈັນ', 'ນີ່', 'ໜູ'];
           if (!state.paperSize) state.paperSize = '58';
         }
+        if (!state.googleSheetUrl) state.googleSheetUrl = DEFAULT_GSHEET_URL;
+        if (state.autoSyncSheet === undefined) state.autoSyncSheet = true;
       } catch (e) { console.error(e); }
     }
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
     }
-
     // =========================================================================
     // 3. HELPERS (STRICT FULL KIP FORMAT)
     // =========================================================================
@@ -871,7 +826,6 @@
     const fmtThb = n => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ฿`;
     const lakToThb = lak => Math.round((Number(lak) || 0) / (Number(state.rate) || 700));
     const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -897,7 +851,6 @@
       document.getElementById('confirmModal').classList.remove('hidden');
     }
     function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
-
     // =========================================================================
     // 4. HEADER & NAVIGATION
     // =========================================================================
@@ -929,12 +882,10 @@
       if (tab === 'account') renderAccountTab();
       if (tab === 'settings') renderSettingsTab();
     }
-
     // =========================================================================
     // 5. MENU RENDERING
     // =========================================================================
     const getCurrentMenu = () => (priceList === 'lao' ? state.menuLao : state.menuEng);
-
     function setPriceList(lang) {
       priceList = lang;
       document.getElementById('btnPriceLao').className = `py-1.5 rounded-lg text-[11px] font-extrabold transition ${lang === 'lao' ? 'bg-[#FFD000] text-[#111111]' : 'text-zinc-300'}`;
@@ -942,7 +893,6 @@
       renderMenu();
     }
     function clearSearch() { document.getElementById('menuSearch').value = ''; renderMenu(); }
-
     function renderCategoryTabs() {
       document.getElementById('categoryTabs').innerHTML = CATEGORIES.map(cat => {
         const active = selectedCat === cat;
@@ -955,7 +905,6 @@
       }).join('');
     }
     function selectCategory(cat) { selectedCat = cat; renderCategoryTabs(); renderMenu(); }
-
     function renderMenu() {
       const q = (document.getElementById('menuSearch').value || '').trim().toLowerCase();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
@@ -991,7 +940,6 @@
         `;
       }).join('');
     }
-
     // =========================================================================
     // 6. QUICK SALE POP-UP
     // =========================================================================
@@ -1004,7 +952,6 @@
       };
       const v = item.variants[qsState.variantIdx];
       if (!isSpecial && v && (v.l.includes('5 ຄັ້ງ') || v.l.includes('10 ຄັ້ງ'))) qsState.customerType = 'ຊື້ຄອສ';
-
       document.getElementById('qsServiceTitle').textContent = item.name;
       document.getElementById('qsCustomBox').classList.add('hidden');
       document.getElementById('qsVariantsSection').classList.remove('hidden');
@@ -1012,7 +959,6 @@
       document.getElementById('qsRedeemZero').checked = false;
       clearQsCustomerInputs();
       if (qsState.customerType === 'ຊື້ຄອສ' && v) document.getElementById('qsCourseUsed').value = v.l;
-
       populateQsSelectors();
       renderQsVariants();
       renderQsStaffChips();
@@ -1022,7 +968,6 @@
       document.getElementById('quickSaleModal').classList.remove('hidden');
       if (isSpecial) setTimeout(() => document.getElementById('qsVariantSpecialInput').focus(), 100);
     }
-
     function openQuickSaleCustom() {
       qsState = {
         isCustom: true, item: null, variantIdx: 0, isSpecialVariant: false, qty: 1,
@@ -1043,7 +988,6 @@
       document.getElementById('quickSaleModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('qsCustomName').focus(), 100);
     }
-
     function closeQuickSale() { document.getElementById('quickSaleModal').classList.add('hidden'); }
     function clearQsCustomerInputs() {
       ['qsMemberId', 'qsCourseUsed', 'qsCustName', 'qsCustPhone'].forEach(id => {
@@ -1176,7 +1120,6 @@
       const cUsed = document.getElementById('qsCourseUsed').value.trim();
       const cName = document.getElementById('qsCustName').value.trim();
       const cPhone = document.getElementById('qsCustPhone').value.trim();
-
       if (type === 'ຊື້ຄອສ' || type === 'ໃຊ້ຄອສ') {
         const miss = [
           { id: 'qsMemberId', v: mId, l: 'ເລກລະຫັດສະມາຊິກ' }, { id: 'qsCourseUsed', v: cUsed, l: 'ຈໍານວນຄອສທີ່ໃຊ້' },
@@ -1191,23 +1134,19 @@
         const el = document.getElementById('qsCustName'); el.classList.add('field-error'); el.focus();
         return showToast('⚠️ ກະລຸນາກອກຊື່ລູກຄ້າ VIP');
       }
-
       cart.push({ name: mainName, variant: mainVariant, price: mainPrice, qty: qsState.qty });
       qsState.addons.forEach(a => cart.push({ name: a.name, variant: a.variant, price: a.price, qty: 1 }));
       chkServiceStaff = [...qsState.serviceStaff];
       chkSalesStaff = document.getElementById('qsSalesStaff').value || state.staff[0] || '';
       chkCustomerType = type;
-
       document.getElementById('custMemberId').value = mId;
       document.getElementById('custCourseUsed').value = cUsed;
       document.getElementById('custName').value = cName;
       document.getElementById('custPhone').value = cPhone;
       document.getElementById('chkRedeemZero').checked = document.getElementById('qsRedeemZero').checked;
-
       closeQuickSale(); renderSalesBox();
       if (goCheckout) openCheckoutModal(); else showToast('✓ ເພີ່ມໃສ່ຫ້ອງຂາຍແລ້ວ');
     }
-
     // =========================================================================
     // 7. CART / SALES BOX
     // =========================================================================
@@ -1239,7 +1178,6 @@
       renderSalesBox();
     }
     function clearCart() { cart = []; clearCartSpecialPrice(); renderSalesBox(); }
-
     function renderSalesBox() {
       const box = document.getElementById('salesBox');
       if (currentTab !== 'pos' || !cart.length) { box.classList.add('hidden'); return; }
@@ -1257,7 +1195,6 @@
           </div>
         </div>
       `).join('');
-
       const raw = getCartRawTotal(), net = getCartNetTotal();
       const strike = document.getElementById('cartOriginalStrike');
       const disc = document.getElementById('cartDiscountBadge');
@@ -1268,7 +1205,6 @@
       } else { strike.classList.add('hidden'); disc.classList.add('hidden'); }
       document.getElementById('cartTotalLak').textContent = fmtLak(net);
     }
-
     // =========================================================================
     // 8. CHECKOUT MODAL
     // =========================================================================
@@ -1336,7 +1272,6 @@
       const strike = document.getElementById('chkOrigStrike');
       if (net !== raw) { strike.textContent = fmtLak(raw); strike.classList.remove('hidden'); } else strike.classList.add('hidden');
       document.getElementById('chkNetLak').textContent = fmtLak(net);
-
       const paidLak = (Number(document.getElementById('payCashLak').value) || 0) + (Number(document.getElementById('payTransLak').value) || 0) +
         ((Number(document.getElementById('payCashThb').value) || 0) + (Number(document.getElementById('payTransThb').value) || 0)) * state.rate;
       const diff = paidLak - net;
@@ -1345,7 +1280,6 @@
       document.getElementById('chkChangeLak').className = `font-extrabold ${diff >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
       document.getElementById('chkChangeLak').textContent = fmtLak(Math.abs(diff));
     }
-
     function completeSale() {
       let memberId = '', courseUsed = '', customerName = '', customerPhone = '';
       if (chkCustomerType === 'ຊື້ຄອສ' || chkCustomerType === 'ໃຊ້ຄອສ') {
@@ -1369,17 +1303,14 @@
         customerName = document.getElementById('walkinName').value.trim();
         customerPhone = document.getElementById('walkinPhone').value.trim();
       }
-
       const rawTotal = getCartRawTotal(), netTotal = getCartNetTotal();
       const payCashLak = Number(document.getElementById('payCashLak').value) || 0;
       const payCashThb = Number(document.getElementById('payCashThb').value) || 0;
       const payTransLak = Number(document.getElementById('payTransLak').value) || 0;
       const payTransThb = Number(document.getElementById('payTransThb').value) || 0;
       const paidLak = payCashLak + payTransLak + (payCashThb + payTransThb) * state.rate;
-
       const dayBills = state.sales.filter(s => s.date === selectedDate).length + 1;
       const billNo = `TR-${selectedDate.replace(/-/g, '').slice(2)}-${String(dayBills).padStart(3, '0')}`;
-
       const sale = {
         id: 'sale_' + Date.now(), billNo, date: selectedDate,
         items: JSON.parse(JSON.stringify(cart)), rawTotal, netTotal,
@@ -1389,7 +1320,6 @@
         freeMember: document.getElementById('optFreeMember').value.trim(),
         payCashLak, payCashThb, payTransLak, payTransThb, paidLak, diffLak: paidLak - netTotal
       };
-
       state.sales.unshift(sale);
       const staffList = sale.serviceStaff.length ? sale.serviceStaff : [state.staff[0] || 'ພະນັກງານ'];
       const splitAmt = Math.round(sale.netTotal / staffList.length);
@@ -1401,20 +1331,17 @@
         });
       });
       saveState();
-
       // Always reset cart & special price
       cart = []; cartSpecialPrice = null;
       document.getElementById('cartSpecialPrice').value = '';
       document.getElementById('chkSpecialPrice').value = '';
       document.getElementById('clearCartSpecialBtn').classList.add('hidden');
       chkCustomerType = 'ວອກອິນ';
-
       renderSalesBox(); closeCheckoutModal(); openReceiptModal(sale);
       showToast('✓ ບັນທຶກການຂາຍສຳເລັດ!');
       if (state.autoSyncSheet && state.googleSheetUrl) syncToGoogleSheet(true);
       if (state.autoPrintBt && btChar) printViaBluetooth(sale);
     }
-
     // =========================================================================
     // 9. RECEIPT MODAL & BLUETOOTH THERMAL PRINTER (58mm & 80mm)
     // =========================================================================
@@ -1441,7 +1368,6 @@
       const btnBt = document.getElementById('btnPrintBtAction');
       if (btnBt) btnBt.textContent = `🔵 ພິມ Bluetooth (${state.paperSize}mm)`;
     }
-
     function openReceiptModal(sale) {
       currentReceiptSale = sale;
       applyPaperSizeUI();
@@ -1452,7 +1378,6 @@
       document.getElementById('rcpDate').textContent = sale.date;
       document.getElementById('rcpCustType').textContent = sale.customerType;
       document.getElementById('rcpStaff').textContent = (sale.serviceStaff || []).join(', ');
-
       const info = [];
       if (sale.customerName) info.push(`<div class="flex justify-between"><span>ລູກຄ້າ:</span><span class="font-bold">${esc(sale.customerName)}</span></div>`);
       if (sale.customerPhone) info.push(`<div class="flex justify-between"><span>ເບີໂທ:</span><span>${esc(sale.customerPhone)}</span></div>`);
@@ -1461,20 +1386,17 @@
       if (sale.openCard) info.push(`<div class="flex justify-between"><span>ເປີດບັດ:</span><span>${esc(sale.openCard)}</span></div>`);
       if (sale.freeMember) info.push(`<div class="flex justify-between"><span>ສມຊ ຟຣີ:</span><span>${esc(sale.freeMember)}</span></div>`);
       document.getElementById('rcpCustInfo').innerHTML = info.join('');
-
       document.getElementById('rcpItems').innerHTML = sale.items.map(i => `<div class="flex justify-between gap-2"><span class="flex-1">${esc(i.name)} (${esc(i.variant)}×${i.qty})</span><span class="font-bold shrink-0">${fmtLak(i.price * i.qty)}</span></div>`).join('');
       const origRow = document.getElementById('rcpOrigRow');
       if (sale.netTotal !== sale.rawTotal) { origRow.classList.remove('hidden'); document.getElementById('rcpOrigVal').textContent = fmtLak(sale.rawTotal); }
       else origRow.classList.add('hidden');
       document.getElementById('rcpNetLak').textContent = fmtLak(sale.netTotal);
-
       const pays = [];
       if (sale.payCashLak > 0) pays.push(`<div class="flex justify-between"><span>ສົດ (ກີບ):</span><span>${fmtLak(sale.payCashLak)}</span></div>`);
       if (sale.payCashThb > 0) pays.push(`<div class="flex justify-between"><span>ສົດ (ບາດ):</span><span>${fmtThb(sale.payCashThb)}</span></div>`);
       if (sale.payTransLak > 0) pays.push(`<div class="flex justify-between"><span>ໂອນ (ກີບ):</span><span>${fmtLak(sale.payTransLak)}</span></div>`);
       if (sale.payTransThb > 0) pays.push(`<div class="flex justify-between"><span>ໂອນ (ບາດ):</span><span>${fmtThb(sale.payTransThb)}</span></div>`);
       document.getElementById('rcpPayDetails').innerHTML = pays.join('');
-
       const diff = (sale.diffLak !== undefined) ? sale.diffLak : 0;
       document.getElementById('rcpChangeRow').innerHTML = diff >= 0
         ? `<span>ເງິນທອນ:</span><span>${fmtLak(diff)}</span>`
@@ -1497,10 +1419,8 @@
       closeReceiptModal();
     }
     function printReceipt() { document.body.classList.remove('printing-report'); window.print(); }
-
     function onHeaderBtClick() { if (btChar) switchTab('settings'); else connectBluetoothPrinter(); }
     function saveBtAutoPrint() { state.autoPrintBt = document.getElementById('setAutoPrintBt').checked; saveState(); }
-
     function updateBluetoothUI() {
       const ok = !!(btDevice && btDevice.gatt && btDevice.gatt.connected && btChar);
       const pill = document.getElementById('headerBtPill');
@@ -1521,7 +1441,6 @@
         if (btn) btn.textContent = '🔵 ເຊື່ອມຕໍ່ປິນເຕີ້ Bluetooth';
       }
     }
-
     async function connectBluetoothPrinter() {
       if (!navigator.bluetooth) return showToast('⚠️ ບຣາວເຊີນີ້ບໍ່ຮອງຮັບ Web Bluetooth (ໃຊ້ RawBT ຫຼື ບັນທຶກຮູບ PNG ແທນ)');
       try {
@@ -1550,7 +1469,6 @@
       if (btDevice && btDevice.gatt && btDevice.gatt.connected) btDevice.gatt.disconnect();
       btDevice = null; btChar = null; updateBluetoothUI(); showToast('ຕັດການເຊື່ອມຕໍ່ແລ້ວ');
     }
-
     function renderReceiptToCanvas(sale, paperWidthMm) {
       const is58 = String(paperWidthMm || state.paperSize) === '58';
       const W = is58 ? 384 : 576;
@@ -1558,14 +1476,12 @@
       const fTitle = is58 ? 22 : 28;
       const fBody = is58 ? 17 : 21;
       const fSmall = is58 ? 15 : 18;
-
       const tmp = document.createElement('canvas');
       tmp.width = W; tmp.height = 1800;
       const ctx = tmp.getContext('2d');
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, tmp.height);
       ctx.fillStyle = '#000000'; ctx.textBaseline = 'top';
       let y = 12;
-
       const wrap = (text, maxW) => {
         const s = String(text || '');
         if (ctx.measureText(s).width <= maxW) return [s];
@@ -1594,7 +1510,6 @@
         y += 4; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke(); ctx.setLineDash([]); y += 10;
       };
-
       drawCenter(state.store.name, fTitle, true);
       drawCenter(state.store.address, fSmall - 2, false);
       drawCenter('ໂທ: ' + state.store.tel, fSmall - 2, false);
@@ -1622,7 +1537,6 @@
       drawCenter('ຂອບໃຈທີ່ມາໃຊ້ບໍລິການ', fSmall, true);
       drawCenter('Thank you for visiting Trio Beauty & Relax', fSmall - 2, false);
       y += 28;
-
       const out = document.createElement('canvas');
       out.width = W; out.height = y;
       const octx = out.getContext('2d');
@@ -1630,7 +1544,6 @@
       octx.drawImage(tmp, 0, 0);
       return out;
     }
-
     function canvasToEscPosRaster(canvas) {
       const w = canvas.width, h = canvas.height, bpr = Math.ceil(w / 8);
       const data = canvas.getContext('2d').getImageData(0, 0, w, h).data;
@@ -1655,7 +1568,6 @@
       out.set(foot, off);
       return out;
     }
-
     async function printViaBluetooth(sale) {
       if (!sale) return;
       if (!btChar) { await connectBluetoothPrinter(); if (!btChar) return; }
@@ -1671,7 +1583,6 @@
         showToast('✓ ພິມບິນ Bluetooth ສຳເລັດ!');
       } catch (e) { showToast('⚠️ ພິມ Bluetooth ບໍ່ສຳເລັດ'); }
     }
-
     function testBluetoothPrint() {
       printViaBluetooth({
         billNo: 'TEST-001', date: selectedDate, customerType: 'ວອກອິນ', customerName: 'ທົດສອບປິນເຕີ້',
@@ -1680,7 +1591,6 @@
         rawTotal: 150000, netTotal: 150000, payCashLak: 150000, diffLak: 0
       });
     }
-
     function printViaRawBT() {
       if (!currentReceiptSale) return;
       const bytes = canvasToEscPosRaster(renderReceiptToCanvas(currentReceiptSale, state.paperSize));
@@ -1688,7 +1598,6 @@
       window.location.href = 'rawbt:base64,' + btoa(bin);
       showToast('📲 ກຳລັງສົ່ງໄປ RawBT...');
     }
-
     function saveReceiptPng() {
       if (!currentReceiptSale) return;
       const link = document.createElement('a');
@@ -1697,7 +1606,6 @@
       link.click();
       showToast('✓ ບັນທຶກຮູບ PNG ສຳເລັດ!');
     }
-
     // =========================================================================
     // 10. STAFF WORK TAB & ACCOUNTING TAB
     // =========================================================================
@@ -1712,7 +1620,6 @@
         return `<tr><td class="px-2.5 py-2 font-extrabold">${esc(name)}</td><td class="px-1.5 py-2 text-center font-bold">${cnt} ຄັ້ງ</td><td class="px-2.5 py-2 text-right font-extrabold">${fmtLak(amt)}</td></tr>`;
       }).join('');
       document.getElementById('workSummaryFoot').innerHTML = `<tr><td class="px-2.5 py-2">ລວມທັງໝົດ</td><td class="px-1.5 py-2 text-center">${totJobs} ຄັ້ງ</td><td class="px-2.5 py-2 text-right">${fmtLak(totAmt)}</td></tr>`;
-
       document.getElementById('workLogCount').textContent = `${dayLogs.length} ລາຍການ`;
       document.getElementById('workLogList').innerHTML = dayLogs.length
         ? dayLogs.map(w => `
@@ -1733,7 +1640,6 @@
       state.workLogs = state.workLogs.filter(w => w.id !== id);
       saveState(); renderWorkTab();
     }
-
     function getDailyReportData(dateStr) {
       const daySales = state.sales.filter(s => s.date === dateStr);
       const dayLogs = state.workLogs.filter(w => w.date === dateStr);
@@ -1754,7 +1660,6 @@
       });
       return { dateStr, daySales, dayLogs, dayExps, totalSalesLak, rec, exp, bal, staffSummary };
     }
-
     function renderAccountTab() {
       const d = getDailyReportData(selectedDate);
       document.getElementById('accDateInput').value = selectedDate;
@@ -1768,7 +1673,6 @@
       document.getElementById('accBalCashThb').textContent = fmtThb(d.bal.cashThb);
       document.getElementById('accBalTransLak').textContent = fmtLak(d.bal.transLak);
       document.getElementById('accBalTransThb').textContent = fmtThb(d.bal.transThb);
-
       const chMap = { cashLak: 'ສົດ(ກີບ)', cashThb: 'ສົດ(ບາດ)', transLak: 'ໂອນ(ກີບ)', transThb: 'ໂອນ(ບາດ)' };
       document.getElementById('expenseList').innerHTML = d.dayExps.length
         ? d.dayExps.map(e => `
@@ -1781,7 +1685,6 @@
             </div>
           `).join('')
         : `<div class="text-center text-[11px] text-zinc-400 py-1">ຍັງບໍ່ມີຄ່າໃຊ້ຈ່າຍ</div>`;
-
       document.getElementById('dailySalesList').innerHTML = d.daySales.length
         ? d.daySales.map(s => `
             <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-1 text-xs">
@@ -1801,7 +1704,6 @@
           `).join('')
         : `<div class="text-center text-xs text-zinc-400 py-4 font-bold">ຍັງບໍ່ມີລາຍການຂາຍ</div>`;
     }
-
     function addExpense() {
       const title = document.getElementById('expTitle').value.trim();
       const channel = document.getElementById('expPayType').value + document.getElementById('expCurrency').value;
@@ -1821,7 +1723,6 @@
         saveState(); renderAccountTab(); showToast('✓ ລຶບແລ້ວ');
       });
     }
-
     // =========================================================================
     // 11. EXPORTS (GOOGLE SHEET, EXCEL .XLSX, A4 PDF)
     // =========================================================================
@@ -1869,21 +1770,17 @@
       d.daySales.forEach(s => s1.push([s.date, s.billNo, s.customerType, s.memberId || '', s.courseUsed || '', s.customerName || '', s.customerPhone || '', s.items.map(i => `${i.name}(${i.variant}x${i.qty})`).join('+'), (s.serviceStaff || []).join(','), s.netTotal || 0, s.payCashLak || 0, s.payCashThb || 0, s.payTransLak || 0, s.payTransThb || 0]));
       s1.push([], ['ສະຫຼຸບ','ສົດ(ກີບ)','ສົດ(ບາດ)','ໂອນ(ກີບ)','ໂອນ(ບາດ)'], ['ຍອດຮັບ', d.rec.cashLak, d.rec.cashThb, d.rec.transLak, d.rec.transThb], ['ຄ່າໃຊ້ຈ່າຍ', d.exp.cashLak, d.exp.cashThb, d.exp.transLak, d.exp.transThb], ['ຍັງເຫຼືອ', d.bal.cashLak, d.bal.cashThb, d.bal.transLak, d.bal.transThb]);
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), 'ສະຫຼຸບບັນຊີປະຈຳວັນ');
-
       const s2 = [['ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ ' + d.dateStr], [], ['ຊື່ພະນັກງານ','ຈຳນວນຄັ້ງ','ຍອດ(ກີບ)']];
       d.staffSummary.forEach(st => s2.push([st.name, st.count, st.amount]));
       s2.push([], ['ວັນທີ','ເລກບິນ','ພະນັກງານ','ລາຍການ','ຍອດ(ກີບ)']);
       d.dayLogs.forEach(w => s2.push([w.date, w.billNo || '', w.staff, w.service, w.amount || 0]));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), 'ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ');
-
       const s3 = [['ຄ່າໃຊ້ຈ່າຍ ' + d.dateStr], [], ['ວັນທີ','ລາຍລະອຽດ','ຊ່ອງທາງ','ຈຳນວນ']];
       d.dayExps.forEach(e => s3.push([e.date, e.title, e.channel, e.amount || 0]));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), 'ຄ່າໃຊ້ຈ່າຍ');
-
       XLSX.writeFile(wb, `Trio_POS_${d.dateStr}.xlsx`);
       showToast(`✓ ດາວໂຫຼດ Trio_POS_${d.dateStr}.xlsx ສຳເລັດ!`);
     }
-
     function openPdfReportModal() {
       const d = getDailyReportData(selectedDate);
       document.getElementById('pdfReportPrintArea').innerHTML = `
@@ -1927,7 +1824,6 @@
       showToast('✓ ດາວໂຫຼດ PDF ສຳເລັດ!');
     }
     function printPdfReport() { document.body.classList.add('printing-report'); window.print(); setTimeout(() => document.body.classList.remove('printing-report'), 500); }
-
     // =========================================================================
     // 12. SETTINGS TAB
     // =========================================================================
@@ -1987,7 +1883,6 @@
         saveState(); showToast('✓ ລ້າງຂໍ້ມູນຂາຍທັງໝົດແລ້ວ');
       });
     }
-
     // INIT
     window.onload = function () {
       loadState();
