@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ທຣີໂອ ບິວຕີ້ &amp; ຣີແລັກ (Trio Beauty &amp; Relax POS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style id="dynamicThermalPageStyle">@page { size: 58mm auto; margin: 0; }</style>
+  <style>
+    * { font-family: 'Noto Sans Lao', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { background-color: #F4F4F5; color: #111111; overflow-x: hidden; }
+    .app-shell { max-width: 480px; margin: 0 auto; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .field-error { border-color: #DC2626 !important; background-color: #FEF2F2 !important; box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25); }
+    .thermal-58 { width: 230px; }
+    .thermal-80 { width: 310px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      body:not(.printing-report) #receiptPrintArea,
+      body:not(.printing-report) #receiptPrintArea * { visibility: visible !important; }
+      body:not(.printing-report) #receiptPrintArea {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; max-width: 100% !important; margin: 0 !important;
+        padding: 4mm !important; box-shadow: none !important; border: none !important; background: #FFFFFF !important;
+      }
+      body.printing-report #pdfReportPrintArea,
+      body.printing-report #pdfReportPrintArea * { visibility: visible !important; }
+      body.printing-report #pdfReportPrintArea {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; max-width: 100% !important; margin: 0 !important;
+        padding: 12px !important; box-shadow: none !important; border: none !important; background: #FFFFFF !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-100 text-[#111111] pb-24">
+  <!-- TOP STICKY HEADER -->
+  <header class="sticky top-0 z-30 bg-[#111111] text-white border-b-2 border-[#FFD000] shadow-md">
+    <div class="app-shell px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#FFD000] text-[#111111] font-extrabold text-xs flex items-center justify-center shrink-0">TR</div>
+        <div class="leading-tight truncate">
+          <div id="headerStoreName" class="text-xs font-extrabold text-[#FFD000] truncate">ທຣີໂອ ບິວຕີ້ &amp; ຣີແລັກ</div>
+          <div class="inline-block bg-zinc-800 border border-zinc-700 rounded px-1.5 py-0.5 text-[10px] font-bold text-zinc-200 mt-0.5">
+            1฿ = <span id="headerRate">700</span>₭
+          </div>
+        </div>
+      </div>
+      <button id="headerBtPill" onclick="onHeaderBtClick()" class="shrink-0 bg-zinc-800 border border-zinc-600 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-white active:scale-95 transition">
+        🔴 ຍັງບໍ່ເຊື່ອມ BT
+      </button>
+    </div>
+  </header>
+  <!-- MAIN CONTAINER -->
+  <main class="app-shell px-3 pt-3">
+    <!-- ==================== TAB 1: ຂາຍໜ້າຮ້ານ (POS) ==================== -->
+    <section id="tab-pos" class="space-y-2.5">
+      <!-- Language Switcher + Custom Button -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 grid grid-cols-2 bg-[#111111] p-1 rounded-xl border border-zinc-800">
+          <button id="btnPriceLao" onclick="setPriceList('lao')" class="py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#FFD000] text-[#111111]">
+            🇱🇦 ລາຄາລາວ (55)
+          </button>
+          <button id="btnPriceEng" onclick="setPriceList('eng')" class="py-1.5 rounded-lg text-[11px] font-extrabold transition text-zinc-300">
+            🇬🇧 ລາຄາຕ່າງປະເທດ (50)
+          </button>
+        </div>
+        <button onclick="openQuickSaleCustom()" class="shrink-0 bg-[#FFD000] text-[#111111] border-2 border-[#111111] rounded-xl px-2.5 py-2 text-[11px] font-extrabold shadow-sm active:scale-95">
+          + ກຳນົດເອງ
+        </button>
+      </div>
+      <!-- Search -->
+      <div class="relative">
+        <input type="text" id="menuSearch" oninput="renderMenu()" placeholder="🔍 ຄົ້ນຫາຊື່ບໍລິການ..." class="w-full bg-white border border-zinc-300 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold focus:outline-none focus:border-[#111111]" />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black text-xs font-bold">✕</button>
+      </div>
+      <!-- Category Tabs (Exact Order, Highlight first 4) -->
+      <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <!-- Menu Cards -->
+      <div id="menuList" class="space-y-2 pb-52"></div>
+    </section>
+    <!-- ==================== TAB 2: ຂຶ້ນວຽກ (STAFF WORK) ==================== -->
+    <section id="tab-work" class="hidden space-y-3 pb-6">
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-[#111111]">👩‍💼 ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ</h2>
+          <input type="date" id="workDateInput" onchange="onDateChange(this.value)" class="bg-zinc-100 border border-zinc-300 rounded-xl px-2 py-1 text-xs font-extrabold" />
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="handleGoogleSheetExport()" class="bg-emerald-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">🟢 Google Sheet</button>
+          <button onclick="exportExcelXlsx()" class="bg-[#111111] text-[#FFD000] border border-[#FFD000] rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📊 Excel</button>
+          <button onclick="openPdfReportModal()" class="bg-red-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📄 PDF</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-zinc-200">
+          <table class="w-full text-[11px]">
+            <thead class="bg-[#111111] text-[#FFD000]">
+              <tr>
+                <th class="text-left px-2.5 py-2 font-extrabold">ຊື່ພະນັກງານ</th>
+                <th class="text-center px-1.5 py-2 font-extrabold">ຈຳນວນຄັ້ງ</th>
+                <th class="text-right px-2.5 py-2 font-extrabold">ຍອດ (ກີບ)</th>
+              </tr>
+            </thead>
+            <tbody id="workSummaryBody" class="divide-y divide-zinc-200 bg-white"></tbody>
+            <tfoot id="workSummaryFoot" class="bg-[#FFF9DB] border-t-2 border-[#111111] font-extrabold"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-[#111111]">🧾 ລາຍການຂຶ້ນວຽກປະຈຳວັນ (ຈາກການຂາຍ)</h3>
+          <span id="workLogCount" class="text-[10px] font-bold bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded-full">0 ລາຍການ</span>
+        </div>
+        <div id="workLogList" class="space-y-1.5"></div>
+      </div>
+    </section>
+    <!-- ==================== TAB 3: ບັນຊີ (ACCOUNTING) ==================== -->
+    <section id="tab-account" class="hidden space-y-3 pb-6">
+      <div class="bg-[#111111] text-white rounded-2xl p-3.5 border-2 border-[#FFD000] shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] text-zinc-300 font-bold">📊 ສະຫຼຸບບັນຊີປະຈຳວັນ</div>
+            <div id="accTotalSalesLak" class="text-base font-extrabold text-[#FFD000]">0 ₭</div>
+            <div id="accTotalBills" class="text-[10px] text-zinc-300 font-semibold">0 ບິນ</div>
+          </div>
+          <input type="date" id="accDateInput" onchange="onDateChange(this.value)" class="bg-zinc-900 text-white border border-zinc-700 rounded-xl px-2 py-1.5 text-xs font-extrabold" />
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="handleGoogleSheetExport()" class="bg-emerald-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">🟢 Google Sheet</button>
+          <button onclick="exportExcelXlsx()" class="bg-[#FFD000] text-[#111111] rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📊 Excel (.xlsx)</button>
+          <button onclick="openPdfReportModal()" class="bg-red-600 text-white rounded-xl py-2 px-1 text-[11px] font-extrabold active:scale-95">📄 PDF (A4)</button>
+        </div>
+      </div>
+      <!-- Total Received -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">💵 ຍອດຮັບເງິນລວມ (ແຍກຊ່ອງທາງ)</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ເງິນສົດ (ກີບ)</div><div id="accRecCashLak" class="font-extrabold mt-0.5">0 ₭</div></div>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ເງິນສົດ (ບາດ)</div><div id="accRecCashThb" class="font-extrabold mt-0.5">0 ฿</div></div>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ເງິນໂອນ (ກີບ)</div><div id="accRecTransLak" class="font-extrabold mt-0.5">0 ₭</div></div>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ເງິນໂອນ (ບາດ)</div><div id="accRecTransThb" class="font-extrabold mt-0.5">0 ฿</div></div>
+        </div>
+      </div>
+      <!-- Expenses -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">📤 ບັນທຶກຄ່າໃຊ້ຈ່າຍປະຈຳວັນ</h3>
+        <input type="text" id="expTitle" placeholder="ລາຍລະອຽດຄ່າໃຊ້ຈ່າຍ..." class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+        <div class="grid grid-cols-4 gap-1.5">
+          <select id="expPayType" class="bg-zinc-50 border border-zinc-300 rounded-xl px-1.5 py-2 text-[11px] font-bold">
+            <option value="cash">ສົດ</option>
+            <option value="trans">ໂອນ</option>
+          </select>
+          <select id="expCurrency" class="bg-zinc-50 border border-zinc-300 rounded-xl px-1.5 py-2 text-[11px] font-bold">
+            <option value="Lak">ກີບ</option>
+            <option value="Thb">ບາດ</option>
+          </select>
+          <input type="number" id="expAmount" placeholder="ຈຳນວນ" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2 py-2 text-xs font-bold" />
+          <button onclick="addExpense()" class="bg-[#111111] text-[#FFD000] rounded-xl text-xs font-extrabold active:scale-95">+ ບັນທຶກ</button>
+        </div>
+        <div id="expenseList" class="space-y-1.5 pt-1"></div>
+      </div>
+      <!-- Net Remaining Balance -->
+      <div class="bg-[#FFF9DB] border-2 border-[#111111] rounded-2xl p-3 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">🏦 ຍອດເງິນຍັງເຫຼືອປະຈຳວັນ (ຮັບ - ຈ່າຍ)</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-white border border-zinc-300 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ຍັງເຫຼືອ ສົດ (ກີບ)</div><div id="accBalCashLak" class="font-extrabold mt-0.5">0 ₭</div></div>
+          <div class="bg-white border border-zinc-300 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ຍັງເຫຼືອ ສົດ (ບາດ)</div><div id="accBalCashThb" class="font-extrabold mt-0.5">0 ฿</div></div>
+          <div class="bg-white border border-zinc-300 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ຍັງເຫຼືອ ໂອນ (ກີບ)</div><div id="accBalTransLak" class="font-extrabold mt-0.5">0 ₭</div></div>
+          <div class="bg-white border border-zinc-300 rounded-xl p-2"><div class="text-[10px] text-zinc-500 font-bold">ຍັງເຫຼືອ ໂອນ (ບາດ)</div><div id="accBalTransThb" class="font-extrabold mt-0.5">0 ฿</div></div>
+        </div>
+      </div>
+      <!-- Daily Sales List -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">🧾 ລາຍການຂາຍປະຈຳວັນ</h3>
+        <div id="dailySalesList" class="space-y-2"></div>
+      </div>
+    </section>
+    <!-- ==================== TAB 4: ຕັ້ງຄ່າ (SETTINGS) ==================== -->
+    <section id="tab-settings" class="hidden space-y-3 pb-6">
+      <!-- Bluetooth Thermal Printer -->
+      <div class="bg-white border-2 border-[#111111] rounded-2xl p-3.5 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-[#111111]">🖨️ ປິນເຕີ້ Bluetooth (58mm / 80mm)</h2>
+          <span id="btStatusBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700">🔴 ຍັງບໍ່ເຊື່ອມ</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="setPaper58" onclick="setPaperSize('58')" class="py-2 rounded-xl text-xs font-extrabold border-2 transition">📏 58mm (384 dots)</button>
+          <button id="setPaper80" onclick="setPaperSize('80')" class="py-2 rounded-xl text-xs font-extrabold border-2 transition">📏 80mm (576 dots)</button>
+        </div>
+        <button id="btnBtConnect" onclick="connectBluetoothPrinter()" class="w-full bg-blue-600 text-white rounded-xl py-2.5 text-xs font-extrabold shadow active:scale-95">
+          🔵 ເຊື່ອມຕໍ່ປິນເຕີ້ Bluetooth
+        </button>
+        <div id="btConnectedActions" class="hidden grid grid-cols-2 gap-2">
+          <button onclick="testBluetoothPrint()" class="bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl py-2 text-xs font-extrabold active:scale-95">🧪 ທົດສອບພິມ Bluetooth</button>
+          <button onclick="disconnectBluetoothPrinter()" class="bg-red-100 text-red-700 border border-red-300 rounded-xl py-2 text-xs font-extrabold active:scale-95">ຕັດການເຊື່ອມຕໍ່</button>
+        </div>
+        <label class="flex items-center justify-between bg-[#FFF9DB] border border-[#111111] rounded-xl px-3 py-2 cursor-pointer">
+          <span class="text-[11px] font-extrabold text-[#111111]">ພິມບິນອັດຕະໂນມັດຫຼັງບັນທຶກ</span>
+          <input type="checkbox" id="setAutoPrintBt" onchange="saveBtAutoPrint()" class="w-4 h-4 accent-[#111111]" />
+        </label>
+      </div>
+      <!-- Google Sheet Sync -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-[#111111]">🟢 ເຊື່ອມຕໍ່ Google Sheet</h3>
+          <button onclick="copyAppsScriptCode()" class="text-[11px] font-extrabold text-emerald-700 underline">📋 ຄັດລອກໂຄ້ດ Code.gs</button>
+        </div>
+        <input type="url" id="setGsheetUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+        <label class="flex items-center justify-between bg-[#FFF9DB] border border-[#111111] rounded-xl px-3 py-2 cursor-pointer">
+          <span class="text-[11px] font-extrabold text-[#111111]">ສົ່ງຂຶ້ນ Google Sheet ອັດຕະໂນມັດ</span>
+          <input type="checkbox" id="setAutoSyncSheet" class="w-4 h-4 accent-[#111111]" />
+        </label>
+        <button onclick="saveGsheetSettings()" class="w-full bg-emerald-600 text-white rounded-xl py-2 text-xs font-extrabold active:scale-95">💾 ບັນທຶກ Google Sheet</button>
+      </div>
+      <!-- Store Info & Exchange Rate -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">⚙️ ຂໍ້ມູນຮ້ານ &amp; ເລດເງິນ</h3>
+        <div><label class="text-[10px] font-bold text-zinc-500">ອັດຕາແລກປ່ຽນ (1 ບາດ = ? ກີບ)</label><input type="number" id="setRate" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-extrabold" /></div>
+        <div><label class="text-[10px] font-bold text-zinc-500">ຊື່ຮ້ານ</label><input type="text" id="setStoreName" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-bold" /></div>
+        <div><label class="text-[10px] font-bold text-zinc-500">ທີ່ຢູ່</label><input type="text" id="setStoreAddress" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+        <div><label class="text-[10px] font-bold text-zinc-500">ເບີໂທ</label><input type="text" id="setStoreTel" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+        <button onclick="saveStoreSettings()" class="w-full bg-[#111111] text-[#FFD000] rounded-xl py-2.5 text-xs font-extrabold active:scale-95">💾 ບັນທຶກຂໍ້ມູນຮ້ານ</button>
+      </div>
+      <!-- Staff Management -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">👩‍💼 ຈັດການພະນັກງານ</h3>
+        <div class="flex gap-1.5">
+          <input type="text" id="newStaffName" placeholder="ຊື່ພະນັກງານໃໝ່..." class="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+          <button onclick="addStaff()" class="bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl px-3.5 py-2 text-xs font-extrabold">+ ເພີ່ມ</button>
+        </div>
+        <div id="settingsStaffList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <!-- Menu Management -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-[#111111]">📑 ຈັດການເມນູບໍລິການ</h3>
+          <button onclick="confirmResetMenu()" class="text-[11px] font-extrabold text-red-600 underline">↺ ຣີເຊັດເມນູ 105 ລາຍການ</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="addMenuLang" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2 py-2 text-xs font-bold">
+            <option value="lao">🇱🇦 ລາຄາລາວ</option>
+            <option value="eng">🇬🇧 ລາຄາຕ່າງປະເທດ</option>
+          </select>
+          <select id="addMenuCat" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2 py-2 text-xs font-bold"></select>
+        </div>
+        <input type="text" id="addMenuName" placeholder="ຊື່ບໍລິການໃໝ່..." class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+        <div class="grid grid-cols-2 gap-1.5">
+          <input type="text" id="addMenuVariant" value="1 ຄັ້ງ" class="bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+          <input type="number" id="addMenuPrice" placeholder="ລາຄາ (ກີບ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <button onclick="addMenuItem()" class="w-full bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl py-2 text-xs font-extrabold">+ ເພີ່ມເມນູ</button>
+      </div>
+      <!-- Data Backup & Clear -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <h3 class="text-xs font-extrabold text-[#111111]">🗄️ ສຳຮອງ &amp; ລ້າງຂໍ້ມູນ</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="backupDataJson()" class="bg-zinc-100 border border-zinc-300 text-[#111111] rounded-xl py-2 text-xs font-extrabold active:scale-95">⬇️ ສຳຮອງ JSON</button>
+          <button onclick="confirmClearAllData()" class="bg-red-50 border border-red-300 text-red-700 rounded-xl py-2 text-xs font-extrabold active:scale-95">🗑️ ລ້າງຂໍ້ມູນຂາຍ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- STICKY CART / SALES BOX (🛒 ຫ້ອງຂາຍ) -->
+  <div id="salesBox" class="hidden fixed bottom-16 left-0 right-0 z-20 px-3">
+    <div class="app-shell bg-[#111111] text-white rounded-2xl border-2 border-[#FFD000] shadow-2xl p-3 space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span id="cartCountBadge" class="bg-[#FFD000] text-[#111111] text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+          <span class="text-xs font-extrabold text-[#FFD000]">🛒 ຫ້ອງຂາຍ</span>
+        </div>
+        <button onclick="clearCart()" class="text-[10px] font-bold text-zinc-400 hover:text-red-400">ລ້າງກະຕ່າ ✕</button>
+      </div>
+      <div id="cartItemsList" class="max-h-24 overflow-y-auto space-y-1"></div>
+      <div class="bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+        <label for="cartSpecialPrice" class="text-[10px] font-extrabold text-[#FFD000] shrink-0">🏷️ ລາຄາພິເສດ:</label>
+        <input type="number" id="cartSpecialPrice" oninput="onCartSpecialPriceInput()" placeholder="ພິມຈຳນວນເງິນເອງ - ກີບ" class="flex-1 bg-transparent text-white text-xs font-extrabold focus:outline-none placeholder:text-zinc-500" />
+        <button id="clearCartSpecialBtn" onclick="clearCartSpecialPrice()" class="hidden text-zinc-400 text-xs font-bold">✕</button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="leading-tight">
+          <div id="cartOriginalStrike" class="hidden text-[10px] text-zinc-400 line-through"></div>
+          <div id="cartDiscountBadge" class="hidden text-[10px] text-emerald-400 font-bold"></div>
+          <div id="cartTotalLak" class="text-base font-extrabold text-[#FFD000]">0 ₭</div>
+        </div>
+        <button onclick="openCheckoutModal()" class="bg-[#FFD000] text-[#111111] rounded-xl px-4 py-2.5 text-xs font-extrabold shadow active:scale-95">
+          💳 ຊຳລະເງິນ &amp; ອອກບິນ
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#111111] border-t-2 border-[#FFD000]">
+    <div class="app-shell grid grid-cols-4">
+      <button onclick="switchTab('pos')" id="nav-pos" class="py-2 flex flex-col items-center gap-0.5 text-[#FFD000]">
+        <span class="text-base leading-none">🛒</span><span class="text-[10px] font-extrabold">ຂາຍໜ້າຮ້ານ</span>
+      </button>
+      <button onclick="switchTab('work')" id="nav-work" class="py-2 flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base leading-none">👩‍💼</span><span class="text-[10px] font-extrabold">ຂຶ້ນວຽກ</span>
+      </button>
+      <button onclick="switchTab('account')" id="nav-account" class="py-2 flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base leading-none">📊</span><span class="text-[10px] font-extrabold">ບັນຊີ</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="py-2 flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base leading-none">⚙️</span><span class="text-[10px] font-extrabold">ຕັ້ງຄ່າ</span>
+      </button>
+    </div>
+  </nav>
+  <!-- QUICK SALE POP-UP MODAL -->
+  <div id="quickSaleModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden border-t-4 border-[#FFD000] shadow-2xl">
+      <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="min-w-0 pr-2">
+          <div class="text-[10px] text-[#FFD000] font-bold">⚡ ຂາຍດ່ວນ (Quick Sale)</div>
+          <div id="qsServiceTitle" class="text-sm font-extrabold truncate">ຊື່ບໍລິການ</div>
+        </div>
+        <button onclick="closeQuickSale()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-300 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto space-y-3 flex-1">
+        <div id="qsCustomBox" class="hidden bg-zinc-50 border border-zinc-200 rounded-2xl p-2.5 space-y-2">
+          <input type="text" id="qsCustomName" placeholder="ຊື່ລາຍການບໍລິການ..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-bold" />
+          <input type="number" id="qsCustomPrice" oninput="updateQsLiveTotal()" placeholder="ລາຄາ (ກີບ)..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-extrabold" />
+        </div>
+        <div id="qsVariantsSection" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold">1. ເລືອກແພັກເກດ / ຈຳນວນ</span>
+            <div class="flex items-center gap-1.5 bg-zinc-100 rounded-xl p-1 border border-zinc-200">
+              <button onclick="changeQsQty(-1)" class="w-7 h-7 rounded-lg bg-white border border-zinc-300 font-extrabold text-sm">−</button>
+              <span id="qsQtyVal" class="w-6 text-center text-xs font-extrabold">1</span>
+              <button onclick="changeQsQty(1)" class="w-7 h-7 rounded-lg bg-[#111111] text-[#FFD000] font-extrabold text-sm">+</button>
+            </div>
+          </div>
+          <div id="qsVariantGrid" class="grid gap-1.5"></div>
+          <div id="qsVariantSpecialBox" class="hidden bg-[#FFF9DB] border-2 border-[#111111] rounded-2xl p-2.5 space-y-1">
+            <label for="qsVariantSpecialInput" class="text-xs font-extrabold block">🏷️ ພິມລາຄາພິເສດ (ກີບ) <span class="text-red-600">* ຈຳເປັນ</span></label>
+            <input type="number" id="qsVariantSpecialInput" oninput="clearFieldError(this); updateQsLiveTotal()" placeholder="ພິມຈຳນວນເງິນກີບເອງ (> 0)..." class="w-full bg-white border-2 border-[#111111] rounded-xl px-3 py-2 text-sm font-extrabold focus:outline-none" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold">2. ພະນັກງານບໍລິການ (ເລືອກໄດ້ຫຼາຍຄົນ)</span>
+            <span id="qsStaffCountBadge" class="text-[10px] font-extrabold bg-[#FFF9DB] border border-[#111111] px-2 py-0.5 rounded-full">✓ ເລືອກແລ້ວ 1 ຄົນ</span>
+          </div>
+          <div id="qsStaffChips" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2 pt-1">
+            <span class="text-[11px] font-bold text-zinc-600 shrink-0">ພ/ງ ຂາຍ:</span>
+            <select id="qsSalesStaff" class="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-1.5 text-xs font-bold"></select>
+          </div>
+        </div>
+        <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-2.5 space-y-2">
+          <div class="text-xs font-extrabold">3. ➕ ເພີ່ມບໍລິການອື່ນ / ອອບຊັ້ນເສີມ</div>
+          <div class="flex gap-1.5">
+            <select id="qsAddonMenuSelect" class="flex-1 bg-white border border-zinc-300 rounded-xl px-2 py-1.5 text-[11px] font-bold"></select>
+            <button onclick="addQsMenuAddon()" class="shrink-0 bg-[#111111] text-[#FFD000] rounded-xl px-3 py-1.5 text-[11px] font-extrabold">+ ເພີ່ມ</button>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="text" id="qsAddonCustomName" placeholder="ຊື່ອອບຊັ້ນເສີມ..." class="flex-1 bg-white border border-zinc-300 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold" />
+            <input type="number" id="qsAddonCustomPrice" placeholder="ລາຄາ (₭)" class="w-24 bg-white border border-zinc-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold" />
+            <button onclick="addQsCustomAddon()" class="shrink-0 bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold">+</button>
+          </div>
+          <div id="qsAddonList" class="space-y-1"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold">4. ປະເພດລູກຄ້າ / ການຂາຍຄອສ</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="setQsCustomerType('ວອກອິນ')" data-qstype="ວອກອິນ" class="qs-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ວອກອິນ</button>
+            <button onclick="setQsCustomerType('ຊື້ຄອສ')" data-qstype="ຊື້ຄອສ" class="qs-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ຊື້ຄອສ</button>
+            <button onclick="setQsCustomerType('ໃຊ້ຄອສ')" data-qstype="ໃຊ້ຄອສ" class="qs-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ໃຊ້ຄອສ</button>
+            <button onclick="setQsCustomerType('ວີໄອພີ')" data-qstype="ວີໄອພີ" class="qs-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ວີໄອພີ</button>
+          </div>
+          <label id="qsRedeemBox" class="hidden items-center justify-between bg-[#FFF9DB] border border-[#111111] rounded-xl px-3 py-2 cursor-pointer">
+            <span class="text-xs font-extrabold">🎟️ ຕັດຄອສ 0 ກີບ</span>
+            <input type="checkbox" id="qsRedeemZero" onchange="updateQsLiveTotal()" class="w-4 h-4 accent-[#111111]" />
+          </label>
+          <div id="qsCourseInfoBox" class="hidden bg-[#FFF9DB] border-2 border-[#111111] rounded-2xl p-3 space-y-2">
+            <div id="qsCourseReqBanner" class="text-[11px] font-extrabold text-red-700 leading-snug"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="qs-course-only-field">
+                <label class="text-[10px] font-extrabold block mb-0.5">ເລກລະຫັດສະມາຊິກ <span class="text-red-600">*</span></label>
+                <input type="text" id="qsMemberId" oninput="clearFieldError(this)" placeholder="TR-001" class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+              <div class="qs-course-only-field">
+                <label class="text-[10px] font-extrabold block mb-0.5">ຈໍານວນຄອສທີ່ໃຊ້ <span class="text-red-600">*</span></label>
+                <input type="text" id="qsCourseUsed" oninput="clearFieldError(this)" placeholder="1/5 ຫຼື 5 ຄັ້ງ" class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+              <div id="qsCustNameWrap">
+                <label class="text-[10px] font-extrabold block mb-0.5"><span id="qsCustNameLabel">ຊື່ລູກຄ້າ</span> <span class="text-red-600">*</span></label>
+                <input type="text" id="qsCustName" oninput="clearFieldError(this)" placeholder="ກອກຊື່ລູກຄ້າ..." class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+              <div class="qs-course-only-field">
+                <label class="text-[10px] font-extrabold block mb-0.5">ເບີໂທ <span class="text-red-600">*</span></label>
+                <input type="tel" id="qsCustPhone" oninput="clearFieldError(this)" placeholder="020 XXXX XXXX" class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-[#111111] text-white p-3.5 border-t-2 border-[#FFD000] shrink-0 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-zinc-300">ຍອດລວມ</span>
+          <div class="text-right leading-tight">
+            <div id="qsLiveTotalLak" class="text-base font-extrabold text-[#FFD000]">0 ₭</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="confirmQuickSale(false)" class="bg-zinc-800 text-white border border-zinc-600 rounded-xl py-2.5 text-xs font-extrabold active:scale-95">+ ເພີ່ມໃສ່ກະຕ່າ</button>
+          <button onclick="confirmQuickSale(true)" class="bg-[#FFD000] text-[#111111] rounded-xl py-2.5 text-xs font-extrabold active:scale-95">⚡ ຂາຍ &amp; ຊຳລະເງິນເລີຍ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[94vh] flex flex-col overflow-hidden border-t-4 border-[#FFD000] shadow-2xl">
+      <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="text-sm font-extrabold text-[#FFD000]">💳 ຊຳລະເງິນ &amp; ອອກໃບບິນ</div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-300 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto space-y-3 flex-1">
+        <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-2.5 space-y-1.5">
+          <div class="text-xs font-extrabold">ລາຍການບໍລິການ</div>
+          <div id="chkItemsList" class="space-y-1 text-xs"></div>
+          <div class="border-t border-zinc-200 pt-1.5 flex items-center justify-between">
+            <span class="text-xs font-extrabold">ຍອດຕ້ອງຊຳລະ</span>
+            <div class="text-right">
+              <div id="chkOrigStrike" class="hidden text-[10px] text-zinc-400 line-through"></div>
+              <div id="chkNetLak" class="text-sm font-extrabold">0 ₭</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-2.5">
+          <label for="chkSpecialPrice" class="text-[11px] font-extrabold block mb-1">🏷️ ລາຄາພິເສດ (ພິມເອງ - ກີບ)</label>
+          <input type="number" id="chkSpecialPrice" oninput="onChkSpecialPriceInput()" placeholder="ປ່ອຍວ່າງຖ້າໃຊ້ລາຄາປົກກະຕິ..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-extrabold" />
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold">ປະເພດລູກຄ້າ</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="setChkCustomerType('ວອກອິນ')" data-chktype="ວອກອິນ" class="chk-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ວອກອິນ</button>
+            <button onclick="setChkCustomerType('ຊື້ຄອສ')" data-chktype="ຊື້ຄອສ" class="chk-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ຊື້ຄອສ</button>
+            <button onclick="setChkCustomerType('ໃຊ້ຄອສ')" data-chktype="ໃຊ້ຄອສ" class="chk-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ໃຊ້ຄອສ</button>
+            <button onclick="setChkCustomerType('ວີໄອພີ')" data-chktype="ວີໄອພີ" class="chk-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2">ວີໄອພີ</button>
+          </div>
+          <label id="chkRedeemBox" class="hidden items-center justify-between bg-[#FFF9DB] border border-[#111111] rounded-xl px-3 py-2 cursor-pointer">
+            <span class="text-xs font-extrabold">🎟️ ຕັດຄອສ 0 ກີບ</span>
+            <input type="checkbox" id="chkRedeemZero" onchange="updateCheckoutSummary()" class="w-4 h-4 accent-[#111111]" />
+          </label>
+          <div id="chkCourseBox" class="hidden bg-[#FFF9DB] border-2 border-[#111111] rounded-2xl p-3 space-y-2">
+            <div id="chkCourseBanner" class="text-[11px] font-extrabold text-red-700"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="chk-course-only-field">
+                <label class="text-[10px] font-extrabold block mb-0.5">ເລກລະຫັດສະມາຊິກ <span class="text-red-600">*</span></label>
+                <input type="text" id="custMemberId" oninput="clearFieldError(this)" placeholder="TR-001" class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+              <div class="chk-course-only-field">
+                <label class="text-[10px] font-extrabold block mb-0.5">ຈໍານວນຄອສທີ່ໃຊ້ <span class="text-red-600">*</span></label>
+                <input type="text" id="custCourseUsed" oninput="clearFieldError(this)" placeholder="1/5 ຫຼື 5 ຄັ້ງ" class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+              <div id="chkCustNameWrap">
+                <label class="text-[10px] font-extrabold block mb-0.5"><span id="chkCustNameLabel">ຊື່ລູກຄ້າ</span> <span class="text-red-600">*</span></label>
+                <input type="text" id="custName" oninput="clearFieldError(this)" placeholder="ກອກຊື່ລູກຄ້າ..." class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+              <div class="chk-course-only-field">
+                <label class="text-[10px] font-extrabold block mb-0.5">ເບີໂທ <span class="text-red-600">*</span></label>
+                <input type="tel" id="custPhone" oninput="clearFieldError(this)" placeholder="020 XXXX XXXX" class="w-full text-xs font-bold bg-white border border-zinc-400 rounded-xl px-2.5 py-2" />
+              </div>
+            </div>
+          </div>
+          <div id="chkWalkinBox" class="grid grid-cols-2 gap-1.5">
+            <input type="text" id="walkinName" placeholder="ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
+            <input type="tel" id="walkinPhone" placeholder="ເບີໂທ (ບໍ່ບັງຄັບ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold">ພະນັກງານບໍລິການ (ເລືອກໄດ້ຫຼາຍຄົນ)</div>
+          <div id="chkStaffChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="optOpenCard" placeholder="ເປີດບັດ (ຖ້າມີ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold" />
+          <input type="text" id="optFreeMember" placeholder="ສມຊ ຟຣີ (ຖ້າມີ)" class="bg-zinc-50 border border-zinc-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold">💰 ຊ່ອງທາງຮັບເງິນ (4 ຊ່ອງທາງ)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2">
+              <div class="flex justify-between mb-1"><span class="text-[10px] font-extrabold">ເງິນສົດ (ກີບ)</span><button onclick="fillExactPay('payCashLak')" class="text-[10px] font-extrabold bg-[#FFD000] px-1.5 rounded">ພໍດີ</button></div>
+              <input type="number" id="payCashLak" oninput="onPayInput('payCashLak')" placeholder="0" class="w-full bg-white border border-zinc-300 rounded-lg px-2 py-1.5 text-xs font-extrabold" />
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2">
+              <div class="flex justify-between mb-1"><span class="text-[10px] font-extrabold">ເງິນສົດ (ບາດ)</span><button onclick="fillExactPay('payCashThb')" class="text-[10px] font-extrabold bg-[#FFD000] px-1.5 rounded">ພໍດີ</button></div>
+              <input type="number" id="payCashThb" oninput="onPayInput('payCashThb')" placeholder="0" class="w-full bg-white border border-zinc-300 rounded-lg px-2 py-1.5 text-xs font-extrabold" />
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2">
+              <div class="flex justify-between mb-1"><span class="text-[10px] font-extrabold">ເງິນໂອນ (ກີບ)</span><button onclick="fillExactPay('payTransLak')" class="text-[10px] font-extrabold bg-[#FFD000] px-1.5 rounded">ພໍດີ</button></div>
+              <input type="number" id="payTransLak" oninput="onPayInput('payTransLak')" placeholder="0" class="w-full bg-white border border-zinc-300 rounded-lg px-2 py-1.5 text-xs font-extrabold" />
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2">
+              <div class="flex justify-between mb-1"><span class="text-[10px] font-extrabold">ເງິນໂອນ (ບາດ)</span><button onclick="fillExactPay('payTransThb')" class="text-[10px] font-extrabold bg-[#FFD000] px-1.5 rounded">ພໍດີ</button></div>
+              <input type="number" id="payTransThb" oninput="onPayInput('payTransThb')" placeholder="0" class="w-full bg-white border border-zinc-300 rounded-lg px-2 py-1.5 text-xs font-extrabold" />
+            </div>
+          </div>
+          <div class="bg-[#111111] text-white rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <div><div class="text-[10px] text-zinc-400">ຮັບເງິນລວມ</div><div id="chkPaidLak" class="font-extrabold text-[#FFD000]">0 ₭</div></div>
+            <div class="text-right"><div id="chkChangeLabel" class="text-[10px] text-zinc-400">ເງິນທອນ</div><div id="chkChangeLak" class="font-extrabold text-emerald-400">0 ₭</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-3 bg-zinc-100 border-t border-zinc-200 shrink-0">
+        <button onclick="completeSale()" class="w-full bg-[#FFD000] text-[#111111] border-2 border-[#111111] rounded-2xl py-3 text-sm font-extrabold shadow-lg active:scale-95">
+          ✅ ຢືນຢັນ &amp; ອອກໃບບິນ
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- RECEIPT MODAL (58mm / 80mm THERMAL + BLUETOOTH / RAWBT / PNG / PRINT) -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-3">
+    <div class="bg-white w-full max-w-[480px] rounded-3xl max-h-[95vh] flex flex-col overflow-hidden border-2 border-[#111111] shadow-2xl">
+      <div class="no-print bg-[#111111] text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="text-xs font-extrabold text-[#FFD000]">🧾 ໃບບິນຮັບເງິນ</div>
+        <div class="flex items-center gap-1.5">
+          <div class="grid grid-cols-2 bg-zinc-800 p-0.5 rounded-lg border border-zinc-700 text-[10px] font-extrabold">
+            <button id="rcpPaper58" onclick="setPaperSize('58')" class="px-2 py-1 rounded-md">58mm</button>
+            <button id="rcpPaper80" onclick="setPaperSize('80')" class="px-2 py-1 rounded-md">80mm</button>
+          </div>
+          <button onclick="closeReceiptModal()" class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 font-bold text-xs">✕</button>
+        </div>
+      </div>
+      <div class="p-3 overflow-y-auto flex-1 bg-zinc-200 flex justify-center">
+        <div id="receiptPrintArea" class="thermal-58 bg-white p-3.5 rounded-lg shadow-md border border-zinc-300 text-[#111111] text-[11px] leading-snug space-y-2">
+          <div class="text-center border-b border-dashed border-black pb-2">
+            <div id="rcpStoreName" class="text-xs font-extrabold"></div>
+            <div id="rcpStoreAddress" class="text-[9px] text-zinc-700 mt-0.5"></div>
+            <div id="rcpStoreTel" class="text-[9px] text-zinc-700"></div>
+          </div>
+          <div class="space-y-0.5 text-[10px] border-b border-dashed border-black pb-2">
+            <div class="flex justify-between"><span>ເລກບິນ:</span><span id="rcpBillNo" class="font-extrabold"></span></div>
+            <div class="flex justify-between"><span>ວັນທີ:</span><span id="rcpDate" class="font-bold"></span></div>
+            <div class="flex justify-between"><span>ປະເພດ:</span><span id="rcpCustType" class="font-extrabold"></span></div>
+            <div id="rcpCustInfo"></div>
+            <div class="flex justify-between"><span>ພ/ງ ບໍລິການ:</span><span id="rcpStaff" class="font-bold text-right"></span></div>
+          </div>
+          <div id="rcpItems" class="space-y-1 border-b border-dashed border-black pb-2 text-[10px]"></div>
+          <div class="space-y-0.5 text-[10px]">
+            <div id="rcpOrigRow" class="hidden flex justify-between text-zinc-500"><span>ລາຄາປົກກະຕິ:</span><span id="rcpOrigVal" class="line-through"></span></div>
+            <div class="flex justify-between text-xs font-extrabold"><span>ຍອດສຸດທິ:</span><span id="rcpNetLak"></span></div>
+            <div id="rcpPayDetails" class="pt-1 border-t border-dotted border-zinc-400 space-y-0.5"></div>
+            <div id="rcpChangeRow" class="flex justify-between font-bold pt-0.5"></div>
+          </div>
+          <div class="text-center text-[9px] text-zinc-600 border-t border-dashed border-black pt-2">
+            ຂອບໃຈທີ່ມາໃຊ້ບໍລິການ<br/>Thank you for visiting Trio Beauty &amp; Relax
+          </div>
+        </div>
+      </div>
+      <div class="no-print p-3 bg-zinc-100 border-t border-zinc-200 space-y-1.5 shrink-0">
+        <button onclick="saveAndCloseReceipt()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white border-2 border-[#111111] rounded-xl py-2.5 text-xs font-extrabold shadow active:scale-95 transition">
+          💾 ບັນທຶກໃບບິນ
+        </button>
+        <button id="btnPrintBtAction" onclick="printViaBluetooth(currentReceiptSale)" class="w-full bg-blue-600 text-white rounded-xl py-2.5 text-xs font-extrabold shadow active:scale-95">
+          🔵 ພິມ Bluetooth (58mm)
+        </button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="printViaRawBT()" class="bg-emerald-600 text-white rounded-xl py-2 px-1 text-[10px] font-extrabold active:scale-95">📲 RawBT (Android)</button>
+          <button onclick="saveReceiptPng()" class="bg-[#FFD000] text-[#111111] border border-[#111111] rounded-xl py-2 px-1 text-[10px] font-extrabold active:scale-95">🖼️ ບັນທຶກຮູບ (PNG)</button>
+          <button onclick="printReceipt()" class="bg-[#111111] text-white rounded-xl py-2 px-1 text-[10px] font-extrabold active:scale-95">🖨️ ພິມ / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- GOOGLE SHEET MODAL -->
+  <div id="gsheetModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden border-t-4 border-emerald-500 shadow-2xl">
+      <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="text-sm font-extrabold text-emerald-400">🟢 ສົ່ງອອກໄປ Google Sheet</div>
+        <button onclick="closeGsheetModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-300 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold">1. ສົ່ງຂຶ້ນ Google Sheet ຜ່ານ Apps Script</div>
+          <button onclick="copyAppsScriptCode()" class="w-full bg-[#FFF9DB] text-[#111111] border-2 border-[#111111] rounded-xl py-2 text-xs font-extrabold active:scale-95">📋 ຄັດລອກໂຄ້ດ Code.gs</button>
+          <input type="url" id="modalGsheetUrl" placeholder="ວາງ Web App URL ທີ່ນີ້..." class="w-full bg-white border border-zinc-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveGsheetUrlFromModal(false)" class="bg-[#111111] text-[#FFD000] rounded-xl py-2 text-xs font-extrabold">💾 ບັນທຶກ URL</button>
+            <button onclick="saveGsheetUrlFromModal(true)" class="bg-emerald-600 text-white rounded-xl py-2 text-xs font-extrabold">📤 ບັນທຶກ &amp; ສົ່ງ</button>
+          </div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-600 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-emerald-900">2. ຄັດລອກຕາຕະລາງ TSV (ໄປວາງໃນ Google Sheet ເລີຍ)</div>
+          <button onclick="copyTsvForGsheet()" class="w-full bg-emerald-600 text-white rounded-xl py-2.5 text-xs font-extrabold active:scale-95">📋 ຄັດລອກຕາຕະລາງ (TSV)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- A4 PDF REPORT MODAL -->
+  <div id="pdfReportModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl max-h-[94vh] flex flex-col overflow-hidden border-2 border-[#111111] shadow-2xl">
+      <div class="no-print bg-[#111111] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="text-sm font-extrabold text-[#FFD000]">📄 ລາຍງານປະຈຳວັນ (A4 PDF)</div>
+        <button onclick="closePdfReportModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-300 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-3 overflow-y-auto flex-1 bg-zinc-100">
+        <div id="pdfReportPrintArea" class="bg-white p-4 sm:p-6 rounded-xl border border-zinc-300 text-[#111111] space-y-4 text-xs"></div>
+      </div>
+      <div class="no-print grid grid-cols-2 gap-2 p-3 bg-zinc-100 border-t border-zinc-200 shrink-0">
+        <button onclick="downloadPdfReport()" class="bg-red-600 text-white rounded-xl py-2.5 text-xs font-extrabold active:scale-95">⬇️ ດາວໂຫຼດ PDF</button>
+        <button onclick="printPdfReport()" class="bg-[#111111] text-[#FFD000] border border-[#FFD000] rounded-xl py-2.5 text-xs font-extrabold active:scale-95">🖨️ ພິມ / ບັນທຶກເປັນ PDF</button>
+      </div>
+    </div>
+  </div>
+  <!-- CONFIRM MODAL & TOAST -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-4 border-2 border-[#111111] shadow-2xl space-y-3">
+      <div id="confirmMsg" class="text-xs font-extrabold text-center leading-relaxed"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeConfirmModal()" class="bg-zinc-200 text-zinc-800 rounded-xl py-2 text-xs font-extrabold">ຍົກເລີກ</button>
+        <button id="confirmOkBtn" class="bg-red-600 text-white rounded-xl py-2 text-xs font-extrabold">ຢືນຢັນ</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-[#FFD000] border-2 border-[#FFD000] px-4 py-2 rounded-2xl text-xs font-extrabold shadow-2xl max-w-[92vw] text-center"></div>
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & EXACT 105 MENU ITEMS (55 LAO + 50 ENGLISH)
+    // =========================================================================
+    const STORAGE_KEY = 'trio_pos_v14_complete';
+    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbyKnZwyKsZ316Psd4kB4mCqT5T-obaXAVesytyBjzV4SL74ymeWPxok-effCUnpLorfpw/exec';
+    const CATEGORIES = ['ສະ/ຈັດຊົງ', 'ສະປາໜ້າ', 'ຜິວໜ້າພິເສດ', 'ເລເຊີ້', 'HIFU', 'ເລັບ & ຂົນຕາ', 'ຜົມຍິງ', 'ຜົມຊາຍ', 'ທັງໝົດ'];
+    const PRIMARY_CATS = ['ສະ/ຈັດຊົງ', 'ສະປາໜ້າ', 'ຜິວໜ້າພິເສດ', 'ເລເຊີ້'];
+    const DEFAULT_LAO_MENU = [
+      // ສະ/ຈັດຊົງ (8)
+      { id: 'l1', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມທົ່ວໄປ', variants: [{ l: '1 ຄັ້ງ', p: 49000 }] },
+      { id: 'l2', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມ (ຢາສະຜົມລູກຄ້າ)', variants: [{ l: '10 ຄັ້ງ', p: 350000 }] },
+      { id: 'l3', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມ (ບຳລຸງຄໍລາເຈນ)', variants: [{ l: '1 ຄັ້ງ', p: 59000 }, { l: '5 ຄັ້ງ', p: 250000 }, { l: '10 ຄັ້ງ', p: 450000 }] },
+      { id: 'l4', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມຜ່ອນຄາຍ (60 ນາທີ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 795000 }, { l: '10 ຄັ້ງ', p: 1490000 }] },
+      { id: 'l5', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມຜ່ອນຄາຍ+ນວດໜ້າ (60 ນາທີ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 795000 }, { l: '10 ຄັ້ງ', p: 1490000 }] },
+      { id: 'l6', cat: 'ສະ/ຈັດຊົງ', name: 'ສະຜົມ + ຈັດຊົງ', variants: [{ l: '1 ຄັ້ງ', p: 98000 }, { l: '5 ຄັ້ງ', p: 450000 }, { l: '10 ຄັ້ງ', p: 699000 }] },
+      { id: 'l7', cat: 'ສະ/ຈັດຊົງ', name: 'ຈັດຊົງຜົມ (ລີດ-ລອນ)', variants: [{ l: '1 ຄັ້ງ', p: 49000 }, { l: '5 ຄັ້ງ', p: 215000 }, { l: '10 ຄັ້ງ', p: 350000 }] },
+      { id: 'l8', cat: 'ສະ/ຈັດຊົງ', name: 'ສະປາທີດເມັ້ນຜົມ', variants: [{ l: '1 ຄັ້ງ', p: 120000 }, { l: '5 ຄັ້ງ', p: 549000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      // ສະປາໜ້າ (9)
+      { id: 'l9', cat: 'ສະປາໜ້າ', name: 'ສະປາຮັກແຮ້ 5 ຂັ້ນຕອນ', variants: [{ l: '1 ຄັ້ງ', p: 99000 }, { l: '5 ຄັ້ງ', p: 439000 }, { l: '10 ຄັ້ງ', p: 799000 }] },
+      { id: 'l10', cat: 'ສະປາໜ້າ', name: 'ສະປາແຜ່ນຫຼັງ 7 ຂັ້ນຕອນ', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1250000 }, { l: '10 ຄັ້ງ', p: 2200000 }] },
+      { id: 'l11', cat: 'ສະປາໜ້າ', name: 'ທີດເມັນໜ້າ 7 ຂັ້ນຕອນ', variants: [{ l: '1 ຄັ້ງ', p: 149000 }, { l: '5 ຄັ້ງ', p: 699000 }, { l: '10 ຄັ້ງ', p: 1399000 }] },
+      { id: 'l12', cat: 'ສະປາໜ້າ', name: 'ດູດສິວ 8 ຂັ້ນຕອນ', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1779000 }] },
+      { id: 'l13', cat: 'ສະປາໜ້າ', name: 'ນວດໜ້າເດນນໍ້າເຫຼືອງດ້ວຍມື 7 ຂັ້ນຕອນ (30 ນາທີ)', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1250000 }, { l: '10 ຄັ້ງ', p: 2200000 }] },
+      { id: 'l14', cat: 'ສະປາໜ້າ', name: 'ນວດໜ້າເດນນໍ້າເຫຼືອງ+ກວາຊາຫິນ 7 ຂັ້ນຕອນ (60 ນາທີ)', variants: [{ l: '1 ຄັ້ງ', p: 399000 }, { l: '5 ຄັ້ງ', p: 1750000 }, { l: '10 ຄັ້ງ', p: 3300000 }] },
+      { id: 'l15', cat: 'ສະປາໜ້າ', name: 'ນວດໜ້າເດນນໍ້າເຫຼືອງ 7 ຂັ້ນຕອນ + ສະຜົມຄໍລາເຈນ (60 ນາທີ)', variants: [{ l: '1 ຄັ້ງ', p: 349000 }, { l: '5 ຄັ້ງ', p: 1550000 }, { l: '10 ຄັ້ງ', p: 3000000 }] },
+      { id: 'l16', cat: 'ສະປາໜ້າ', name: 'ທີດເມັ້ນໜ້າ 9 ຂັ້ນຕອນ', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1250000 }, { l: '10 ຄັ້ງ', p: 2200000 }] },
+      { id: 'l17', cat: 'ສະປາໜ້າ', name: 'ແວັກຂົນຮັກແຮ້', variants: [{ l: '1 ຄັ້ງ', p: 59000 }, { l: '5 ຄັ້ງ', p: 249000 }, { l: '10 ຄັ້ງ', p: 439000 }] },
+      // ຜິວໜ້າພິເສດ (9)
+      { id: 'l18', cat: 'ຜິວໜ້າພິເສດ', name: 'ກິ້ງ BB glow ໜ້າ', variants: [{ l: '1 ຄັ້ງ', p: 799000 }, { l: '5 ຄັ້ງ', p: 3499000 }, { l: '10 ຄັ້ງ', p: 5999000 }] },
+      { id: 'l19', cat: 'ຜິວໜ້າພິເສດ', name: 'ກິ້ງ BB glow ຄໍ', variants: [{ l: '1 ຄັ້ງ', p: 699000 }, { l: '5 ຄັ້ງ', p: 2999000 }, { l: '10 ຄັ້ງ', p: 4999000 }] },
+      { id: 'l20', cat: 'ຜິວໜ້າພິເສດ', name: 'ກິ້ງ BB glow ຮັກແຮ້', variants: [{ l: '1 ຄັ້ງ', p: 499000 }, { l: '5 ຄັ້ງ', p: 2299000 }, { l: '10 ຄັ້ງ', p: 3799000 }] },
+      { id: 'l21', cat: 'ຜິວໜ້າພິເສດ', name: 'ກິ້ງສາຫຼ່າຍໜ້າ', variants: [{ l: '1 ຄັ້ງ', p: 599000 }, { l: '5 ຄັ້ງ', p: 2499000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      { id: 'l22', cat: 'ຜິວໜ້າພິເສດ', name: 'ກິ້ງສະເຕັມເຊວໜ້າ', variants: [{ l: '1 ຄັ້ງ', p: 599000 }, { l: '5 ຄັ້ງ', p: 2499000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      { id: 'l23', cat: 'ຜິວໜ້າພິເສດ', name: 'ຂັດສານຜິວໜ້າ', variants: [{ l: '1 ຄັ້ງ', p: 599000 }, { l: '5 ຄັ້ງ', p: 2499000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      { id: 'l24', cat: 'ຜິວໜ້າພິເສດ', name: 'ນວດໜ້າໂບທັອກ', variants: [{ l: '1 ຄັ້ງ', p: 599000 }, { l: '5 ຄັ້ງ', p: 2499000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      { id: 'l25', cat: 'ຜິວໜ້າພິເສດ', name: 'ລ້າງໜ້າດ້ວຍໂຟມ', variants: [{ l: '1 ຄັ້ງ', p: 20000 }] },
+      { id: 'l26', cat: 'ຜິວໜ້າພິເສດ', name: 'ດູດສິວດ້ວຍເຄື່ອງ', variants: [{ l: '1 ຄັ້ງ', p: 50000 }] },
+      // ເລເຊີ້ (8)
+      { id: 'l27', cat: 'ເລເຊີ້', name: 'ເລເຊີຂີ້ແຮ້', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 559000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'l28', cat: 'ເລເຊີ້', name: 'ເລເຊີຂົນແຂນ', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 559000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'l29', cat: 'ເລເຊີ້', name: 'ເລເຊີຂົນຂາ', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 559000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'l30', cat: 'ເລເຊີ້', name: 'ເລເຊີກົກຂາ', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 559000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'l31', cat: 'ເລເຊີ້', name: 'ເລເຊີໜ້າ', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1779000 }] },
+      { id: 'l32', cat: 'ເລເຊີ້', name: 'ເລເຊີໜວດ', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 559000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'l33', cat: 'ເລເຊີ້', name: 'ເລເຊີໜວດ + ເຄົາ', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1299000 }, { l: '10 ຄັ້ງ', p: 2399000 }] },
+      { id: 'l34', cat: 'ເລເຊີ້', name: 'ເລເຊີ້ບີກີນີ', variants: [{ l: '1 ຄັ້ງ', p: 500000 }, { l: '5 ຄັ້ງ', p: 2195000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      // HIFU (2)
+      { id: 'l35', cat: 'HIFU', name: 'HIFU Ultraformer III Target Lift (ສະເພາະຈຸດ)', variants: [{ l: '1 ຄັ້ງ', p: 1400000 }, { l: '5 ຄັ້ງ', p: 6650000 }, { l: '10 ຄັ້ງ', p: 12950000 }] },
+      { id: 'l36', cat: 'HIFU', name: 'HIFU Ultraformer III Signature V-Shape (ທັງໃບໜ້າ ແລະ ລຳຄໍ)', variants: [{ l: '1 ຄັ້ງ', p: 6650000 }, { l: '5 ຄັ້ງ', p: 26950000 }] },
+      // ເລັບ & ຂົນຕາ (6)
+      { id: 'l37', cat: 'ເລັບ & ຂົນຕາ', name: 'ດັດຂົນຕາ', variants: [{ l: '1 ຄັ້ງ', p: 99000 }] },
+      { id: 'l38', cat: 'ເລັບ & ຂົນຕາ', name: 'ຕໍ່ເລັບເຈວ PVC', variants: [{ l: 'ມື', p: 150000 }, { l: 'ຕີນ', p: 150000 }] },
+      { id: 'l39', cat: 'ເລັບ & ຂົນຕາ', name: 'ທາສີເລັບ (ທຳມະດາເລີ້ມຕົ້ນ)', variants: [{ l: 'ມື', p: 100000 }, { l: 'ຕີນ', p: 100000 }] },
+      { id: 'l40', cat: 'ເລັບ & ຂົນຕາ', name: 'ຕັດໜັງເລັບຂົບ', variants: [{ l: 'ມື', p: 30000 }, { l: 'ຕີນ', p: 30000 }] },
+      { id: 'l41', cat: 'ເລັບ & ຂົນຕາ', name: 'ຕິດເພັດ-ແຕ້ມ-ປັ້ນ (ເລີ້ມຕົ້ນ)', variants: [{ l: 'ເລີ້ມຕົ້ນ', p: 15000 }] },
+      { id: 'l42', cat: 'ເລັບ & ຂົນຕາ', name: 'ເອົາເລັບເຈວອອກ', variants: [{ l: 'ມື', p: 50000 }, { l: 'ຕີນ', p: 50000 }] },
+      // ຜົມຍິງ (7)
+      { id: 'l43', cat: 'ຜົມຍິງ', name: 'ຕັດຜົມຍິງ', variants: [{ l: 'ສັ້ນ', p: 150000 }, { l: 'ຍາວ', p: 300000 }] },
+      { id: 'l44', cat: 'ຜົມຍິງ', name: 'ຍ້ອມຜົມ (ທາງຮ້ານຈັດສີໃຫ້)', variants: [{ l: 'ສັ້ນ', p: 600000 }, { l: 'ຍາວ', p: 800000 }] },
+      { id: 'l45', cat: 'ຜົມຍິງ', name: 'ຍ້ອມຜົມ (ລູກຄ້າເອົາສີມາເອງ - ຄ່າແຮງ)', variants: [{ l: 'ສັ້ນ', p: 300000 }, { l: 'ຍາວ', p: 500000 }] },
+      { id: 'l46', cat: 'ຜົມຍິງ', name: 'ຍືດຜົມຖາວອນ', variants: [{ l: 'ສັ້ນ', p: 500000 }, { l: 'ຍາວ', p: 850000 }] },
+      { id: 'l47', cat: 'ຜົມຍິງ', name: 'ຍືດບຳລຸງເຄລາຕີນ', variants: [{ l: 'ສັ້ນ', p: 500000 }, { l: 'ຍາວ', p: 850000 }] },
+      { id: 'l48', cat: 'ຜົມຍິງ', name: 'ຕໍ່ຜົມຂົນນົກ (ຕໍ່ເສັ້ນ)', variants: [{ l: 'ສັ້ນ/ເສັ້ນ', p: 50000 }, { l: 'ຍາວ/ເສັ້ນ', p: 70000 }] },
+      { id: 'l49', cat: 'ຜົມຍິງ', name: 'ຕໍ່ຜົມໄຮໄລ້ (ຕໍ່ເສັ້ນ)', variants: [{ l: 'ສັ້ນ/ເສັ້ນ', p: 70000 }, { l: 'ຍາວ/ເສັ້ນ', p: 90000 }] },
+      // ຜົມຊາຍ (6)
+      { id: 'l50', cat: 'ຜົມຊາຍ', name: 'ຕັດຜົມຊາຍ', variants: [{ l: '1 ຄັ້ງ', p: 150000 }] },
+      { id: 'l51', cat: 'ຜົມຊາຍ', name: 'ຕັດຜົມຊາຍ + ສະຜົມບຳລຸງຄໍລາເຈນ', variants: [{ l: '1 ຄັ້ງ', p: 200000 }] },
+      { id: 'l52', cat: 'ຜົມຊາຍ', name: 'ຕັດຜົມຊາຍ + ສະຜົມຄໍລາເຈນ + ລ້າງໜ້າ', variants: [{ l: '1 ຄັ້ງ', p: 220000 }] },
+      { id: 'l53', cat: 'ຜົມຊາຍ', name: 'ຕັດຜົມຊາຍ + ສະຜົມຄໍລາເຈນ + ນວດໜ້າ 7 ຂັ້ນຕອນ', variants: [{ l: '1 ຄັ້ງ', p: 350000 }] },
+      { id: 'l54', cat: 'ຜົມຊາຍ', name: 'ຍ້ອມຜົມຊາຍ', variants: [{ l: '1 ຄັ້ງ', p: 500000 }] },
+      { id: 'l55', cat: 'ຜົມຊາຍ', name: 'ຍືດຜົມຊາຍ', variants: [{ l: '1 ຄັ້ງ', p: 500000 }] }
+    ];
+    const DEFAULT_ENG_MENU = [
+      // ສະ/ຈັດຊົງ (7)
+      { id: 'e1', cat: 'ສະ/ຈັດຊົງ', name: 'Hair Wash From (ສະຜົມ 2 ນໍ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 49000 }] },
+      { id: 'e2', cat: 'ສະ/ຈັດຊົງ', name: 'Regular Hair Wash (ສະຜົມທົ່ວໄປ)', variants: [{ l: '1 ຄັ້ງ', p: 120000 }, { l: '5 ຄັ້ງ', p: 549000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'e3', cat: 'ສະ/ຈັດຊົງ', name: 'Collagen Hair Treatment (ສະຜົມຄໍລາເຈນ)', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 659000 }, { l: '10 ຄັ້ງ', p: 1199000 }] },
+      { id: 'e4', cat: 'ສະ/ຈັດຊົງ', name: 'Relaxing Hair Wash (ສະຜົມຜ່ອນຄາຍ)', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1299000 }, { l: '10 ຄັ້ງ', p: 2399000 }] },
+      { id: 'e5', cat: 'ສະ/ຈັດຊົງ', name: 'Hair Styling (ສະຜົມ + ຈັດຊົງ)', variants: [{ l: '1 ຄັ້ງ', p: 189000 }, { l: '5 ຄັ້ງ', p: 699000 }, { l: '10 ຄັ້ງ', p: 1699000 }] },
+      { id: 'e6', cat: 'ສະ/ຈັດຊົງ', name: 'Shampoo & Styling (ຈັດຊົງຜົມ ລີດ-ລອນ)', variants: [{ l: '1 ຄັ້ງ', p: 120000 }, { l: '5 ຄັ້ງ', p: 549000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      { id: 'e7', cat: 'ສະ/ຈັດຊົງ', name: 'Hair Spa Treatment (ສະປາທີດເມັ້ນຜົມ)', variants: [{ l: '1 ຄັ້ງ', p: 220000 }, { l: '5 ຄັ້ງ', p: 999000 }, { l: '10 ຄັ້ງ', p: 1899000 }] },
+      // ສະປາໜ້າ (6)
+      { id: 'e8', cat: 'ສະປາໜ້າ', name: '5-Step Underarm Spa (ສະປາຮັກແຮ້ 5 ຂັ້ນຕອນ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1799000 }] },
+      { id: 'e9', cat: 'ສະປາໜ້າ', name: '7-Step Back Treatment (ສະປາແຜ່ນຫຼັງ 7 ຂັ້ນຕອນ)', variants: [{ l: '1 ຄັ້ງ', p: 599000 }, { l: '5 ຄັ້ງ', p: 2499000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      { id: 'e10', cat: 'ສະປາໜ້າ', name: '7-Step Facial Treatment (ທີດເມັນໜ້າ 7 ຂັ້ນຕອນ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1799000 }] },
+      { id: 'e11', cat: 'ສະປາໜ້າ', name: '8-Step Vacuum Blackheads (ດູດສິວ 8 ຂັ້ນຕອນ)', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1299000 }, { l: '10 ຄັ້ງ', p: 2399000 }] },
+      { id: 'e12', cat: 'ສະປາໜ້າ', name: '9-Step Facial Treatment (ທີດເມັ້ນໜ້າ 9 ຂັ້ນຕອນ)', variants: [{ l: '1 ຄັ້ງ', p: 399000 }, { l: '5 ຄັ້ງ', p: 1750000 }, { l: '10 ຄັ້ງ', p: 3300000 }] },
+      { id: 'e13', cat: 'ສະປາໜ້າ', name: 'Underarm Waxing (ແວັກຂົນຮັກແຮ້)', variants: [{ l: '1 ຄັ້ງ', p: 159000 }, { l: '5 ຄັ້ງ', p: 559000 }, { l: '10 ຄັ້ງ', p: 999000 }] },
+      // ຜິວໜ້າພິເສດ (9)
+      { id: 'e14', cat: 'ຜິວໜ້າພິເສດ', name: 'BB Glow Facial Treatment (ກິ້ງ BB glow ໜ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 1400000 }, { l: '5 ຄັ້ງ', p: 6650000 }, { l: '10 ຄັ້ງ', p: 12950000 }] },
+      { id: 'e15', cat: 'ຜິວໜ້າພິເສດ', name: 'BB Glow Neck Treatment (ກິ້ງ BB glow ຄໍ)', variants: [{ l: '1 ຄັ້ງ', p: 899000 }, { l: '5 ຄັ້ງ', p: 3999000 }, { l: '10 ຄັ້ງ', p: 7799000 }] },
+      { id: 'e16', cat: 'ຜິວໜ້າພິເສດ', name: 'BB Glow Underarm Treatment (ກິ້ງ BB glow ຮັກແຮ້)', variants: [{ l: '1 ຄັ້ງ', p: 599000 }, { l: '5 ຄັ້ງ', p: 2499000 }, { l: '10 ຄັ້ງ', p: 3999000 }] },
+      { id: 'e17', cat: 'ຜິວໜ້າພິເສດ', name: 'Algae Peel/Infusion Facial (ກິ້ງສາຫຼ່າຍໜ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 699000 }, { l: '5 ຄັ້ງ', p: 2999000 }, { l: '10 ຄັ້ງ', p: 4999000 }] },
+      { id: 'e18', cat: 'ຜິວໜ້າພິເສດ', name: 'Stem Cell Facial Roller (ກິ້ງສະເຕັມເຊວໜ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 699000 }, { l: '5 ຄັ້ງ', p: 2999000 }, { l: '10 ຄັ້ງ', p: 4999000 }] },
+      { id: 'e19', cat: 'ຜິວໜ້າພິເສດ', name: 'Facial Skin Detox (ຂັດສານຜິວໜ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 699000 }, { l: '5 ຄັ້ງ', p: 2999000 }, { l: '10 ຄັ້ງ', p: 4999000 }] },
+      { id: 'e20', cat: 'ຜິວໜ້າພິເສດ', name: 'Botox Gel Facial Massage (ນວດໜ້າໂບທັອກ)', variants: [{ l: '1 ຄັ້ງ', p: 699000 }, { l: '5 ຄັ້ງ', p: 2999000 }, { l: '10 ຄັ້ງ', p: 4999000 }] },
+      { id: 'e21', cat: 'ຜິວໜ້າພິເສດ', name: 'Wash Face with Foam (ລ້າງໜ້າດ້ວຍໂຟມ)', variants: [{ l: '1 ຄັ້ງ', p: 69000 }] },
+      { id: 'e22', cat: 'ຜິວໜ້າພິເສດ', name: 'Machine Extract Blackheads (ດູດສິວດ້ວຍເຄື່ອງ)', variants: [{ l: '1 ຄັ້ງ', p: 99000 }, { l: '5 ຄັ້ງ', p: 439000 }, { l: '10 ຄັ້ງ', p: 799000 }] },
+      // ເລເຊີ້ (8)
+      { id: 'e23', cat: 'ເລເຊີ້', name: 'Underarm Laser (ເລເຊີຂີ້ແຮ້)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1799000 }] },
+      { id: 'e24', cat: 'ເລເຊີ້', name: 'Arm Laser (ເລເຊີຂົນແຂນ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1799000 }] },
+      { id: 'e25', cat: 'ເລເຊີ້', name: 'Leg Laser (ເລເຊີຂົນຂາ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1799000 }] },
+      { id: 'e26', cat: 'ເລເຊີ້', name: 'Thigh Laser (ເລເຊີກົກຂາ)', variants: [{ l: '1 ຄັ້ງ', p: 199000 }, { l: '5 ຄັ້ງ', p: 799000 }, { l: '10 ຄັ້ງ', p: 1799000 }] },
+      { id: 'e27', cat: 'ເລເຊີ້', name: 'Full Face Laser (ເລເຊີໜ້າ)', variants: [{ l: '1 ຄັ້ງ', p: 299000 }, { l: '5 ຄັ້ງ', p: 1299000 }, { l: '10 ຄັ້ງ', p: 2399000 }] },
+      { id: 'e28', cat: 'ເລເຊີ້', name: 'Upper Lip Laser (ເລເຊີໜວດ)', variants: [{ l: '1 ຄັ້ງ', p: 259000 }, { l: '5 ຄັ້ງ', p: 1099000 }, { l: '10 ຄັ້ງ', p: 2099000 }] },
+      { id: 'e29', cat: 'ເລເຊີ້', name: 'Beard & Mustache Laser (ເລເຊີໜວດ+ເຄົາ)', variants: [{ l: '1 ຄັ້ງ', p: 399000 }, { l: '5 ຄັ້ງ', p: 1799000 }, { l: '10 ຄັ້ງ', p: 3399000 }] },
+      { id: 'e30', cat: 'ເລເຊີ້', name: 'Bikini Laser (ເລເຊີ້ບີກີນີ)', variants: [{ l: '1 ຄັ້ງ', p: 799000 }, { l: '5 ຄັ້ງ', p: 3499000 }, { l: '10 ຄັ້ງ', p: 5999000 }] },
+      // HIFU (2)
+      { id: 'e31', cat: 'HIFU', name: 'HIFU Ultraformer III Target Lift (ສະເພາະຈຸດ)', variants: [{ l: '1 ຄັ້ງ', p: 3500000 }] },
+      { id: 'e32', cat: 'HIFU', name: 'HIFU Ultraformer III Signature V-Shape (ທັງໃບໜ້າ ແລະ ລຳຄໍ)', variants: [{ l: '1 ຄັ້ງ', p: 6650000 }] },
+      // ເລັບ & ຂົນຕາ (6)
+      { id: 'e33', cat: 'ເລັບ & ຂົນຕາ', name: 'Eyelash Lift (ດັດຂົນຕາ)', variants: [{ l: '1 ຄັ້ງ', p: 299000 }] },
+      { id: 'e34', cat: 'ເລັບ & ຂົນຕາ', name: 'Gel Nails PVC (ຕໍ່ເລັບເຈວ)', variants: [{ l: 'Hands/ມື', p: 199000 }, { l: 'Feet/ຕີນ', p: 199000 }] },
+      { id: 'e35', cat: 'ເລັບ & ຂົນຕາ', name: 'Regular Polish (ທາສີເລັບ)', variants: [{ l: 'Hands/ມື', p: 150000 }, { l: 'Feet/ຕີນ', p: 150000 }] },
+      { id: 'e36', cat: 'ເລັບ & ຂົນຕາ', name: 'Ingrown Nail Removal (ຕັດໜັງເລັບຂົບ)', variants: [{ l: 'Hands/ມື', p: 60000 }, { l: 'Feet/ຕີນ', p: 60000 }] },
+      { id: 'e37', cat: 'ເລັບ & ຂົນຕາ', name: 'Rhinestones, Art & 3D (ຕິດເພັດ-ແຕ້ມ-ປັ້ນ)', variants: [{ l: 'Starting/ເລີ້ມຕົ້ນ', p: 25000 }] },
+      { id: 'e38', cat: 'ເລັບ & ຂົນຕາ', name: 'Gel Removal (ເອົາເລັບເຈວອອກ)', variants: [{ l: 'Hands/ມື', p: 100000 }, { l: 'Feet/ຕີນ', p: 100000 }] },
+      // ຜົມຍິງ (6)
+      { id: 'e39', cat: 'ຜົມຍິງ', name: "Women's Haircut (ຕັດຜົມຍິງ)", variants: [{ l: 'Short/ສັ້ນ', p: 250000 }, { l: 'Long/ຍາວ', p: 450000 }] },
+      { id: 'e40', cat: 'ຜົມຍິງ', name: 'Hair Coloring (ຍ້ອມຜົມ)', variants: [{ l: 'Short/ສັ້ນ', p: 800000 }, { l: 'Long/ຍາວ', p: 1000000 }] },
+      { id: 'e41', cat: 'ຜົມຍິງ', name: 'Permanent Hair Straightening (ຍືດຜົມຖາວອນ)', variants: [{ l: 'Short/ສັ້ນ', p: 850000 }, { l: 'Long/ຍາວ', p: 1050000 }] },
+      { id: 'e42', cat: 'ຜົມຍິງ', name: 'Keratin Treatment (ຍືດບຳລຸງເຄລາຕີນ)', variants: [{ l: 'Short/ສັ້ນ', p: 850000 }, { l: 'Long/ຍາວ', p: 1050000 }] },
+      { id: 'e43', cat: 'ຜົມຍິງ', name: 'Feather Hair Extension (ຕໍ່ຜົມຂົນນົກ/ເສັ້ນ)', variants: [{ l: 'Short/ສັ້ນ', p: 70000 }, { l: 'Long/ຍາວ', p: 90000 }] },
+      { id: 'e44', cat: 'ຜົມຍິງ', name: 'Highlight Hair Extension (ຕໍ່ຜົມໄຮໄລ້/ເສັ້ນ)', variants: [{ l: 'Short/ສັ້ນ', p: 100000 }, { l: 'Long/ຍາວ', p: 120000 }] },
+      // ຜົມຊາຍ (6)
+      { id: 'e45', cat: 'ຜົມຊາຍ', name: "Men's Haircut (ຕັດຜົມຊາຍ)", variants: [{ l: '1 ຄັ້ງ', p: 200000 }] },
+      { id: 'e46', cat: 'ຜົມຊາຍ', name: "Men's Haircut + Collagen Hair (ຕັດ+ສະຄໍລາເຈນ)", variants: [{ l: '1 ຄັ້ງ', p: 250000 }] },
+      { id: 'e47', cat: 'ຜົມຊາຍ', name: "Men's Haircut + Collagen + Facial Cleanser (ຕັດ+ສະ+ລ້າງໜ້າ)", variants: [{ l: '1 ຄັ້ງ', p: 300000 }] },
+      { id: 'e48', cat: 'ຜົມຊາຍ', name: "Men's Haircut + Collagen + 7-Step Facial (ຕັດ+ສະ+ນວດໜ້າ 7 ຂັ້ນຕອນ)", variants: [{ l: '1 ຄັ້ງ', p: 500000 }] },
+      { id: 'e49', cat: 'ຜົມຊາຍ', name: "Men's Hair Coloring (ຍ້ອມຜົມຊາຍ)", variants: [{ l: '1 ຄັ້ງ', p: 600000 }] },
+      { id: 'e50', cat: 'ຜົມຊາຍ', name: "Men's Hair Straightening (ຍືດຜົມຊາຍ)", variants: [{ l: '1 ຄັ້ງ', p: 600000 }] }
+    ];
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    let state = {
+      rate: 700,
+      store: {
+        name: 'ທຣີໂອ ບິວຕີ້ & ຣີແລັກ (Trio Beauty & Relax)',
+        address: 'ບ້ານວັງວຽງ (ຂ້າງວັດທາດ), ເມືອງວັງວຽງ, ແຂວງວຽງຈັນ',
+        tel: '020 5533 4399, 020 5944 8099'
+      },
+      staff: ['ເປ້', 'ຈັນ', 'ນີ່', 'ໜູ'],
+      menuLao: JSON.parse(JSON.stringify(DEFAULT_LAO_MENU)),
+      menuEng: JSON.parse(JSON.stringify(DEFAULT_ENG_MENU)),
+      sales: [],
+      workLogs: [],
+      expenses: [],
+      googleSheetUrl: DEFAULT_GSHEET_URL,
+      autoSyncSheet: true,
+      paperSize: '58',
+      autoPrintBt: false
+    };
+    let currentTab = 'pos';
+    let priceList = 'lao';
+    let selectedCat = 'ສະ/ຈັດຊົງ';
+    let selectedDate = getTodayStr();
+    let cart = [];
+    let cartSpecialPrice = null;
+    let chkCustomerType = 'ວອກອິນ';
+    let chkServiceStaff = [];
+    let chkSalesStaff = '';
+    let lastActivePayField = 'payCashLak';
+    let qsState = { isCustom: false, item: null, variantIdx: 0, isSpecialVariant: false, qty: 1, serviceStaff: [], salesStaff: '', addons: [], customerType: 'ວອກອິນ' };
+    let currentReceiptSale = null;
+    // Bluetooth Printer State
+    let btDevice = null;
+    let btChar = null;
+    const BT_SERVICES = [
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '0000ffe0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
+    ];
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = Object.assign({}, state, JSON.parse(raw));
+          if (!state.menuLao || !state.menuLao.length) state.menuLao = JSON.parse(JSON.stringify(DEFAULT_LAO_MENU));
+          if (!state.menuEng || !state.menuEng.length) state.menuEng = JSON.parse(JSON.stringify(DEFAULT_ENG_MENU));
+          if (!state.staff || !state.staff.length) state.staff = ['ເປ້', 'ຈັນ', 'ນີ່', 'ໜູ'];
+          if (!state.paperSize) state.paperSize = '58';
+        }
+        if (!state.googleSheetUrl) state.googleSheetUrl = DEFAULT_GSHEET_URL;
+        if (state.autoSyncSheet === undefined) state.autoSyncSheet = true;
+      } catch (e) { console.error(e); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+    }
+    // =========================================================================
+    // 3. HELPERS (STRICT FULL KIP FORMAT)
+    // =========================================================================
+    const fmtLak = n => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₭`;
+    const fmtThb = n => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ฿`;
+    const lakToThb = lak => Math.round((Number(lak) || 0) / (Number(state.rate) || 700));
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+    function copyText(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? (okMsg || '✓ ຄັດລອກແລ້ວ') : '⚠️ ບໍ່ສາມາດຄັດລອກໄດ້');
+      } catch (e) { showToast('⚠️ ບໍ່ສາມາດຄັດລອກໄດ້'); }
+    }
+    function clearFieldError(el) { if (el) el.classList.remove('field-error'); }
+    function openConfirmModal(msg, fn) {
+      document.getElementById('confirmMsg').textContent = msg;
+      document.getElementById('confirmOkBtn').onclick = () => { closeConfirmModal(); fn(); };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+    // =========================================================================
+    // 4. HEADER & NAVIGATION
+    // =========================================================================
+    function updateHeader() {
+      document.getElementById('headerStoreName').textContent = state.store.name;
+      document.getElementById('headerRate').textContent = state.rate.toLocaleString('en-US');
+      document.getElementById('workDateInput').value = selectedDate;
+      document.getElementById('accDateInput').value = selectedDate;
+      updateBluetoothUI();
+      applyPaperSizeUI();
+    }
+    function onDateChange(val) {
+      selectedDate = val || getTodayStr();
+      document.getElementById('workDateInput').value = selectedDate;
+      document.getElementById('accDateInput').value = selectedDate;
+      if (currentTab === 'work') renderWorkTab();
+      if (currentTab === 'account') renderAccountTab();
+    }
+    function switchTab(tab) {
+      currentTab = tab;
+      ['pos', 'work', 'account', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.toggle('text-[#FFD000]', t === tab);
+        nav.classList.toggle('text-zinc-400', t !== tab);
+      });
+      renderSalesBox();
+      if (tab === 'work') renderWorkTab();
+      if (tab === 'account') renderAccountTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+    // =========================================================================
+    // 5. MENU RENDERING
+    // =========================================================================
+    const getCurrentMenu = () => (priceList === 'lao' ? state.menuLao : state.menuEng);
+    function setPriceList(lang) {
+      priceList = lang;
+      document.getElementById('btnPriceLao').className = `py-1.5 rounded-lg text-[11px] font-extrabold transition ${lang === 'lao' ? 'bg-[#FFD000] text-[#111111]' : 'text-zinc-300'}`;
+      document.getElementById('btnPriceEng').className = `py-1.5 rounded-lg text-[11px] font-extrabold transition ${lang === 'eng' ? 'bg-[#FFD000] text-[#111111]' : 'text-zinc-300'}`;
+      renderMenu();
+    }
+    function clearSearch() { document.getElementById('menuSearch').value = ''; renderMenu(); }
+    function renderCategoryTabs() {
+      document.getElementById('categoryTabs').innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCat === cat;
+        const primary = PRIMARY_CATS.includes(cat);
+        let cls = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ';
+        if (active) cls += 'bg-[#111111] text-[#FFD000] border-[#111111]';
+        else if (primary) cls += 'bg-[#FFF9DB] text-[#111111] border-[#FFD000]';
+        else cls += 'bg-white text-zinc-700 border-zinc-300';
+        return `<button onclick="selectCategory('${cat}')" class="${cls}">${cat}</button>`;
+      }).join('');
+    }
+    function selectCategory(cat) { selectedCat = cat; renderCategoryTabs(); renderMenu(); }
+    function renderMenu() {
+      const q = (document.getElementById('menuSearch').value || '').trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+      const list = getCurrentMenu().filter(item =>
+        (selectedCat === 'ທັງໝົດ' || item.cat === selectedCat) &&
+        (!q || item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))
+      );
+      const container = document.getElementById('menuList');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white border border-zinc-200 rounded-2xl p-6 text-center text-xs text-zinc-400 font-bold">ບໍ່ພົບລາຍການບໍລິການ</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item => {
+        const vCount = item.variants.length;
+        const cols = vCount >= 3 ? 'grid-cols-3' : (vCount === 2 ? 'grid-cols-2' : 'grid-cols-1');
+        const btns = item.variants.map((v, idx) => `
+          <button onclick="openQuickSale('${item.id}', ${idx}, false)" class="bg-zinc-50 hover:bg-[#FFF9DB] border border-zinc-300 hover:border-[#111111] rounded-xl py-2 px-1.5 text-center active:scale-95 transition">
+            <div class="text-[10px] font-bold text-zinc-500 leading-tight">${esc(v.l)}</div>
+            <div class="text-xs font-extrabold text-[#111111] mt-0.5">${fmtLak(v.p)}</div>
+          </button>
+        `).join('');
+        return `
+          <div class="bg-white border border-zinc-300 rounded-2xl p-3 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div onclick="openQuickSale('${item.id}', 0, false)" class="text-xs font-extrabold text-[#111111] leading-snug cursor-pointer flex-1">${esc(item.name)}</div>
+              <span class="shrink-0 bg-[#FFD000] text-[#111111] text-[10px] font-extrabold px-2 py-0.5 rounded-lg">${esc(item.cat)}</span>
+            </div>
+            <div class="grid ${cols} gap-1.5">${btns}</div>
+            <button onclick="openQuickSale('${item.id}', 0, true)" class="w-full bg-[#FFF9DB] text-[#111111] border border-dashed border-[#111111] rounded-xl py-1.5 text-[11px] font-extrabold active:scale-95 transition">
+              🏷️ ລາຄາພິເສດ (ພິມເອງ)
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+    // =========================================================================
+    // 6. QUICK SALE POP-UP
+    // =========================================================================
+    function openQuickSale(itemId, variantIdx, isSpecial) {
+      const item = getCurrentMenu().find(m => m.id === itemId);
+      if (!item) return;
+      qsState = {
+        isCustom: false, item, variantIdx: variantIdx || 0, isSpecialVariant: !!isSpecial, qty: 1,
+        serviceStaff: state.staff.length ? [state.staff[0]] : [], salesStaff: state.staff[0] || '', addons: [], customerType: 'ວອກອິນ'
+      };
+      const v = item.variants[qsState.variantIdx];
+      if (!isSpecial && v && (v.l.includes('5 ຄັ້ງ') || v.l.includes('10 ຄັ້ງ'))) qsState.customerType = 'ຊື້ຄອສ';
+      document.getElementById('qsServiceTitle').textContent = item.name;
+      document.getElementById('qsCustomBox').classList.add('hidden');
+      document.getElementById('qsVariantsSection').classList.remove('hidden');
+      document.getElementById('qsVariantSpecialInput').value = '';
+      document.getElementById('qsRedeemZero').checked = false;
+      clearQsCustomerInputs();
+      if (qsState.customerType === 'ຊື້ຄອສ' && v) document.getElementById('qsCourseUsed').value = v.l;
+      populateQsSelectors();
+      renderQsVariants();
+      renderQsStaffChips();
+      renderQsAddons();
+      setQsCustomerType(qsState.customerType);
+      updateQsLiveTotal();
+      document.getElementById('quickSaleModal').classList.remove('hidden');
+      if (isSpecial) setTimeout(() => document.getElementById('qsVariantSpecialInput').focus(), 100);
+    }
+    function openQuickSaleCustom() {
+      qsState = {
+        isCustom: true, item: null, variantIdx: 0, isSpecialVariant: false, qty: 1,
+        serviceStaff: state.staff.length ? [state.staff[0]] : [], salesStaff: state.staff[0] || '', addons: [], customerType: 'ວອກອິນ'
+      };
+      document.getElementById('qsServiceTitle').textContent = '+ ກຳນົດລາຍການເອງ';
+      document.getElementById('qsCustomBox').classList.remove('hidden');
+      document.getElementById('qsVariantsSection').classList.add('hidden');
+      document.getElementById('qsCustomName').value = '';
+      document.getElementById('qsCustomPrice').value = '';
+      document.getElementById('qsRedeemZero').checked = false;
+      clearQsCustomerInputs();
+      populateQsSelectors();
+      renderQsStaffChips();
+      renderQsAddons();
+      setQsCustomerType('ວອກອິນ');
+      updateQsLiveTotal();
+      document.getElementById('quickSaleModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('qsCustomName').focus(), 100);
+    }
+    function closeQuickSale() { document.getElementById('quickSaleModal').classList.add('hidden'); }
+    function clearQsCustomerInputs() {
+      ['qsMemberId', 'qsCourseUsed', 'qsCustName', 'qsCustPhone'].forEach(id => {
+        const el = document.getElementById(id); el.value = ''; el.classList.remove('field-error');
+      });
+    }
+    function populateQsSelectors() {
+      const sSel = document.getElementById('qsSalesStaff');
+      sSel.innerHTML = state.staff.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      sSel.value = qsState.salesStaff;
+      document.getElementById('qsAddonMenuSelect').innerHTML = `<option value="">-- ເລືອກບໍລິການເພີ່ມ --</option>` +
+        getCurrentMenu().map(m => `<option value="${m.id}">${esc(m.name)} (${fmtLak(m.variants[0].p)})</option>`).join('');
+    }
+    function renderQsVariants() {
+      if (!qsState.item) return;
+      document.getElementById('qsQtyVal').textContent = qsState.qty;
+      const grid = document.getElementById('qsVariantGrid');
+      const vc = qsState.item.variants.length;
+      grid.className = `grid gap-1.5 ${vc >= 3 ? 'grid-cols-3' : (vc === 2 ? 'grid-cols-2' : 'grid-cols-1')}`;
+      const btns = qsState.item.variants.map((v, idx) => {
+        const active = !qsState.isSpecialVariant && qsState.variantIdx === idx;
+        return `<button onclick="selectQsVariant(${idx}, false)" class="py-2 px-1.5 rounded-xl border-2 text-center ${active ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-zinc-50 text-[#111111] border-zinc-200'}">
+          <div class="text-[10px] font-bold opacity-80">${esc(v.l)}</div><div class="text-xs font-extrabold mt-0.5">${fmtLak(v.p)}</div></button>`;
+      }).join('');
+      const sp = qsState.isSpecialVariant;
+      grid.innerHTML = btns + `<button onclick="selectQsVariant(0, true)" class="col-span-full py-2 rounded-xl border-2 border-dashed text-xs font-extrabold ${sp ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-[#FFF9DB] text-[#111111] border-[#111111]'}">🏷️ ລາຄາພິເສດ (ພິມເອງ)</button>`;
+      document.getElementById('qsVariantSpecialBox').classList.toggle('hidden', !sp);
+    }
+    function selectQsVariant(idx, isSpecial) {
+      qsState.variantIdx = idx; qsState.isSpecialVariant = !!isSpecial;
+      if (isSpecial) {
+        document.getElementById('qsVariantSpecialInput').value = '';
+        setTimeout(() => document.getElementById('qsVariantSpecialInput').focus(), 60);
+      } else {
+        const v = qsState.item.variants[idx];
+        if (v && (v.l.includes('5 ຄັ້ງ') || v.l.includes('10 ຄັ້ງ'))) {
+          setQsCustomerType('ຊື້ຄອສ'); document.getElementById('qsCourseUsed').value = v.l;
+        }
+      }
+      renderQsVariants(); updateQsLiveTotal();
+    }
+    function changeQsQty(d) { qsState.qty = Math.max(1, qsState.qty + d); document.getElementById('qsQtyVal').textContent = qsState.qty; updateQsLiveTotal(); }
+    function renderQsStaffChips() {
+      document.getElementById('qsStaffCountBadge').textContent = `✓ ເລືອກແລ້ວ ${qsState.serviceStaff.length} ຄົນ`;
+      document.getElementById('qsStaffChips').innerHTML = state.staff.map(name => {
+        const active = qsState.serviceStaff.includes(name);
+        return `<button onclick="toggleQsStaff('${esc(name)}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 ${active ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-white text-zinc-700 border-zinc-300'}">${active ? '✓ ' : ''}${esc(name)}</button>`;
+      }).join('');
+    }
+    function toggleQsStaff(name) {
+      const i = qsState.serviceStaff.indexOf(name);
+      if (i >= 0) { if (qsState.serviceStaff.length > 1) qsState.serviceStaff.splice(i, 1); }
+      else qsState.serviceStaff.push(name);
+      renderQsStaffChips();
+    }
+    function addQsMenuAddon() {
+      const sel = document.getElementById('qsAddonMenuSelect');
+      const m = getCurrentMenu().find(x => x.id === sel.value);
+      if (!m) return;
+      qsState.addons.push({ name: m.name, variant: m.variants[0].l, price: m.variants[0].p });
+      sel.value = ''; renderQsAddons(); updateQsLiveTotal();
+    }
+    function addQsCustomAddon() {
+      const n = document.getElementById('qsAddonCustomName').value.trim();
+      const p = Number(document.getElementById('qsAddonCustomPrice').value) || 0;
+      if (!n) return showToast('⚠️ ກະລຸນາໃສ່ຊື່ອອບຊັ້ນເສີມ');
+      qsState.addons.push({ name: n, variant: 'ເສີມ', price: p });
+      document.getElementById('qsAddonCustomName').value = ''; document.getElementById('qsAddonCustomPrice').value = '';
+      renderQsAddons(); updateQsLiveTotal();
+    }
+    function removeQsAddon(idx) { qsState.addons.splice(idx, 1); renderQsAddons(); updateQsLiveTotal(); }
+    function renderQsAddons() {
+      document.getElementById('qsAddonList').innerHTML = qsState.addons.map((a, idx) => `
+        <div class="flex items-center justify-between bg-white border border-zinc-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+          <span class="font-bold truncate pr-2">+ ${esc(a.name)}</span>
+          <div class="flex items-center gap-2 shrink-0"><span class="font-extrabold">${fmtLak(a.price)}</span><button onclick="removeQsAddon(${idx})" class="text-red-500 font-bold">✕</button></div>
+        </div>
+      `).join('');
+    }
+    function setQsCustomerType(type) {
+      qsState.customerType = type;
+      document.querySelectorAll('.qs-type-btn').forEach(b => {
+        const a = b.dataset.qstype === type;
+        b.className = `qs-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2 ${a ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-white text-zinc-700 border-zinc-300'}`;
+      });
+      const isCourse = type === 'ຊື້ຄອສ' || type === 'ໃຊ້ຄອສ';
+      const isVip = type === 'ວີໄອພີ';
+      document.getElementById('qsRedeemBox').classList.toggle('hidden', type !== 'ໃຊ້ຄອສ');
+      document.getElementById('qsRedeemBox').classList.toggle('flex', type === 'ໃຊ້ຄອສ');
+      document.getElementById('qsCourseInfoBox').classList.toggle('hidden', !(isCourse || isVip));
+      document.querySelectorAll('.qs-course-only-field').forEach(el => el.classList.toggle('hidden', isVip));
+      document.getElementById('qsCustNameWrap').classList.toggle('col-span-2', isVip);
+      document.getElementById('qsCustNameLabel').textContent = isVip ? 'ຊື່ລູກຄ້າ VIP' : 'ຊື່ລູກຄ້າ';
+      document.getElementById('qsCourseReqBanner').textContent = isVip
+        ? '⭐ ລູກຄ້າ VIP: ກະລຸນາກອກຊື່ລູກຄ້າ VIP'
+        : '⚠️ ຊື້ຄອສ / ໃຊ້ຄອສ: ບັງຄັບກອກຄົບ 4 ຊ່ອງ';
+      if (type !== 'ໃຊ້ຄອສ') document.getElementById('qsRedeemZero').checked = false;
+      updateQsLiveTotal();
+    }
+    function updateQsLiveTotal() {
+      const redeemZero = qsState.customerType === 'ໃຊ້ຄອສ' && document.getElementById('qsRedeemZero').checked;
+      let base = 0;
+      if (qsState.isCustom) base = Number(document.getElementById('qsCustomPrice').value) || 0;
+      else if (qsState.isSpecialVariant) base = Number(document.getElementById('qsVariantSpecialInput').value) || 0;
+      else if (qsState.item) base = qsState.item.variants[qsState.variantIdx].p;
+      const total = redeemZero ? 0 : (base * qsState.qty + qsState.addons.reduce((s, a) => s + a.price, 0));
+      document.getElementById('qsLiveTotalLak').textContent = fmtLak(total);
+    }
+    function confirmQuickSale(goCheckout) {
+      let mainName = '', mainVariant = '', mainPrice = 0;
+      if (qsState.isCustom) {
+        mainName = document.getElementById('qsCustomName').value.trim();
+        mainPrice = Number(document.getElementById('qsCustomPrice').value) || 0;
+        mainVariant = 'ກຳນົດເອງ';
+        if (!mainName) return showToast('⚠️ ກະລຸນາໃສ່ຊື່ລາຍການ');
+      } else {
+        mainName = qsState.item.name;
+        if (qsState.isSpecialVariant) {
+          const spEl = document.getElementById('qsVariantSpecialInput');
+          mainPrice = Number(spEl.value) || 0;
+          if (mainPrice <= 0) { spEl.classList.add('field-error'); spEl.focus(); return showToast('⚠️ ກະລຸນາພິມລາຄາພິເສດ (> 0)'); }
+          mainVariant = 'ລາຄາພິເສດ';
+        } else {
+          const v = qsState.item.variants[qsState.variantIdx];
+          mainVariant = v.l; mainPrice = v.p;
+        }
+      }
+      const type = qsState.customerType;
+      const mId = document.getElementById('qsMemberId').value.trim();
+      const cUsed = document.getElementById('qsCourseUsed').value.trim();
+      const cName = document.getElementById('qsCustName').value.trim();
+      const cPhone = document.getElementById('qsCustPhone').value.trim();
+      if (type === 'ຊື້ຄອສ' || type === 'ໃຊ້ຄອສ') {
+        const miss = [
+          { id: 'qsMemberId', v: mId, l: 'ເລກລະຫັດສະມາຊິກ' }, { id: 'qsCourseUsed', v: cUsed, l: 'ຈໍານວນຄອສທີ່ໃຊ້' },
+          { id: 'qsCustName', v: cName, l: 'ຊື່ລູກຄ້າ' }, { id: 'qsCustPhone', v: cPhone, l: 'ເບີໂທ' }
+        ].filter(x => !x.v);
+        if (miss.length) {
+          miss.forEach(x => document.getElementById(x.id).classList.add('field-error'));
+          document.getElementById(miss[0].id).focus();
+          return showToast(`⚠️ ກະລຸນາກອກ: ${miss.map(x => x.l).join(', ')}`);
+        }
+      } else if (type === 'ວີໄອພີ' && !cName) {
+        const el = document.getElementById('qsCustName'); el.classList.add('field-error'); el.focus();
+        return showToast('⚠️ ກະລຸນາກອກຊື່ລູກຄ້າ VIP');
+      }
+      cart.push({ name: mainName, variant: mainVariant, price: mainPrice, qty: qsState.qty });
+      qsState.addons.forEach(a => cart.push({ name: a.name, variant: a.variant, price: a.price, qty: 1 }));
+      chkServiceStaff = [...qsState.serviceStaff];
+      chkSalesStaff = document.getElementById('qsSalesStaff').value || state.staff[0] || '';
+      chkCustomerType = type;
+      document.getElementById('custMemberId').value = mId;
+      document.getElementById('custCourseUsed').value = cUsed;
+      document.getElementById('custName').value = cName;
+      document.getElementById('custPhone').value = cPhone;
+      document.getElementById('chkRedeemZero').checked = document.getElementById('qsRedeemZero').checked;
+      closeQuickSale(); renderSalesBox();
+      if (goCheckout) openCheckoutModal(); else showToast('✓ ເພີ່ມໃສ່ຫ້ອງຂາຍແລ້ວ');
+    }
+    // =========================================================================
+    // 7. CART / SALES BOX
+    // =========================================================================
+    const getCartRawTotal = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
+    function getCartNetTotal() {
+      if (chkCustomerType === 'ໃຊ້ຄອສ' && document.getElementById('chkRedeemZero').checked) return 0;
+      if (cartSpecialPrice !== null && cartSpecialPrice !== '') return Number(cartSpecialPrice) || 0;
+      return getCartRawTotal();
+    }
+    function onCartSpecialPriceInput() {
+      const val = document.getElementById('cartSpecialPrice').value.trim();
+      cartSpecialPrice = val === '' ? null : Number(val);
+      document.getElementById('clearCartSpecialBtn').classList.toggle('hidden', val === '');
+      renderSalesBox();
+    }
+    function clearCartSpecialPrice() {
+      cartSpecialPrice = null;
+      document.getElementById('cartSpecialPrice').value = '';
+      document.getElementById('clearCartSpecialBtn').classList.add('hidden');
+      renderSalesBox();
+    }
+    function changeCartQty(idx, d) {
+      cart[idx].qty = Math.max(1, cart[idx].qty + d);
+      renderSalesBox();
+    }
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      if (!cart.length) clearCartSpecialPrice();
+      renderSalesBox();
+    }
+    function clearCart() { cart = []; clearCartSpecialPrice(); renderSalesBox(); }
+    function renderSalesBox() {
+      const box = document.getElementById('salesBox');
+      if (currentTab !== 'pos' || !cart.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      document.getElementById('cartCountBadge').textContent = cart.reduce((s, i) => s + i.qty, 0) + ' ລາຍການ';
+      document.getElementById('cartItemsList').innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between text-[11px] bg-zinc-900 rounded-lg px-2 py-1 gap-1.5">
+          <span class="truncate flex-1">${esc(item.name)} <span class="text-zinc-400">(${esc(item.variant)})</span></span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="changeCartQty(${idx}, -1)" class="w-5 h-5 rounded bg-zinc-800 text-white font-bold">−</button>
+            <span class="w-4 text-center font-bold">${item.qty}</span>
+            <button onclick="changeCartQty(${idx}, 1)" class="w-5 h-5 rounded bg-zinc-800 text-[#FFD000] font-bold">+</button>
+            <span class="font-extrabold text-[#FFD000] ml-1">${fmtLak(item.price * item.qty)}</span>
+            <button onclick="removeCartItem(${idx})" class="text-zinc-400 hover:text-red-400 ml-1">✕</button>
+          </div>
+        </div>
+      `).join('');
+      const raw = getCartRawTotal(), net = getCartNetTotal();
+      const strike = document.getElementById('cartOriginalStrike');
+      const disc = document.getElementById('cartDiscountBadge');
+      if (net !== raw) {
+        strike.textContent = fmtLak(raw); strike.classList.remove('hidden');
+        disc.textContent = raw > net ? `ຫຼຸດ ${fmtLak(raw - net)}` : '';
+        disc.classList.toggle('hidden', raw <= net);
+      } else { strike.classList.add('hidden'); disc.classList.add('hidden'); }
+      document.getElementById('cartTotalLak').textContent = fmtLak(net);
+    }
+    // =========================================================================
+    // 8. CHECKOUT MODAL
+    // =========================================================================
+    function openCheckoutModal() {
+      if (!cart.length) return showToast('⚠️ ກະລຸນາເລືອກລາຍການກ່ອນ');
+      if (!chkServiceStaff.length && state.staff.length) chkServiceStaff = [state.staff[0]];
+      document.getElementById('chkSpecialPrice').value = cartSpecialPrice !== null ? cartSpecialPrice : '';
+      document.getElementById('optOpenCard').value = '';
+      document.getElementById('optFreeMember').value = '';
+      ['payCashLak', 'payCashThb', 'payTransLak', 'payTransThb'].forEach(id => document.getElementById(id).value = '');
+      setChkCustomerType(chkCustomerType);
+      renderChkStaffChips();
+      lastActivePayField = 'payCashLak';
+      fillExactPay('payCashLak');
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+    function closeCheckoutModal() { document.getElementById('checkoutModal').classList.add('hidden'); }
+    function onChkSpecialPriceInput() {
+      const val = document.getElementById('chkSpecialPrice').value.trim();
+      cartSpecialPrice = val === '' ? null : Number(val);
+      document.getElementById('cartSpecialPrice').value = val;
+      fillExactPay(lastActivePayField);
+    }
+    function setChkCustomerType(type) {
+      chkCustomerType = type;
+      document.querySelectorAll('.chk-type-btn').forEach(b => {
+        const a = b.dataset.chktype === type;
+        b.className = `chk-type-btn py-2 rounded-xl text-[11px] font-extrabold border-2 ${a ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-white text-zinc-700 border-zinc-300'}`;
+      });
+      const isCourse = type === 'ຊື້ຄອສ' || type === 'ໃຊ້ຄອສ';
+      const isVip = type === 'ວີໄອພີ';
+      document.getElementById('chkRedeemBox').classList.toggle('hidden', type !== 'ໃຊ້ຄອສ');
+      document.getElementById('chkRedeemBox').classList.toggle('flex', type === 'ໃຊ້ຄອສ');
+      document.getElementById('chkCourseBox').classList.toggle('hidden', !(isCourse || isVip));
+      document.getElementById('chkWalkinBox').classList.toggle('hidden', isCourse || isVip);
+      document.querySelectorAll('.chk-course-only-field').forEach(el => el.classList.toggle('hidden', isVip));
+      document.getElementById('chkCustNameWrap').classList.toggle('col-span-2', isVip);
+      document.getElementById('chkCustNameLabel').textContent = isVip ? 'ຊື່ລູກຄ້າ VIP' : 'ຊື່ລູກຄ້າ';
+      document.getElementById('chkCourseBanner').textContent = isVip ? '⭐ ລູກຄ້າ VIP: ກະລຸນາກອກຊື່ລູກຄ້າ VIP' : '⚠️ ຊື້ຄອສ / ໃຊ້ຄອສ: ບັງຄັບກອກຄົບ 4 ຊ່ອງ';
+      if (type !== 'ໃຊ້ຄອສ') document.getElementById('chkRedeemZero').checked = false;
+      updateCheckoutSummary();
+    }
+    function renderChkStaffChips() {
+      document.getElementById('chkStaffChips').innerHTML = state.staff.map(name => {
+        const a = chkServiceStaff.includes(name);
+        return `<button onclick="toggleChkStaff('${esc(name)}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 ${a ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-white text-zinc-700 border-zinc-300'}">${a ? '✓ ' : ''}${esc(name)}</button>`;
+      }).join('');
+    }
+    function toggleChkStaff(name) {
+      const i = chkServiceStaff.indexOf(name);
+      if (i >= 0) { if (chkServiceStaff.length > 1) chkServiceStaff.splice(i, 1); } else chkServiceStaff.push(name);
+      renderChkStaffChips();
+    }
+    function onPayInput(id) { lastActivePayField = id; updateCheckoutSummary(); }
+    function fillExactPay(id) {
+      lastActivePayField = id;
+      ['payCashLak', 'payCashThb', 'payTransLak', 'payTransThb'].forEach(x => document.getElementById(x).value = '');
+      const net = getCartNetTotal();
+      document.getElementById(id).value = net > 0 ? (id.includes('Thb') ? lakToThb(net) : net) : '';
+      updateCheckoutSummary();
+    }
+    function updateCheckoutSummary() {
+      document.getElementById('chkItemsList').innerHTML = cart.map(i => `<div class="flex justify-between gap-2"><span class="truncate">${esc(i.name)} (${esc(i.variant)}×${i.qty})</span><span class="font-extrabold shrink-0">${fmtLak(i.price * i.qty)}</span></div>`).join('');
+      const raw = getCartRawTotal(), net = getCartNetTotal();
+      const strike = document.getElementById('chkOrigStrike');
+      if (net !== raw) { strike.textContent = fmtLak(raw); strike.classList.remove('hidden'); } else strike.classList.add('hidden');
+      document.getElementById('chkNetLak').textContent = fmtLak(net);
+      const paidLak = (Number(document.getElementById('payCashLak').value) || 0) + (Number(document.getElementById('payTransLak').value) || 0) +
+        ((Number(document.getElementById('payCashThb').value) || 0) + (Number(document.getElementById('payTransThb').value) || 0)) * state.rate;
+      const diff = paidLak - net;
+      document.getElementById('chkPaidLak').textContent = fmtLak(paidLak);
+      document.getElementById('chkChangeLabel').textContent = diff >= 0 ? 'ເງິນທອນ' : 'ຍັງຄ້າງ';
+      document.getElementById('chkChangeLak').className = `font-extrabold ${diff >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+      document.getElementById('chkChangeLak').textContent = fmtLak(Math.abs(diff));
+    }
+    function completeSale() {
+      let memberId = '', courseUsed = '', customerName = '', customerPhone = '';
+      if (chkCustomerType === 'ຊື້ຄອສ' || chkCustomerType === 'ໃຊ້ຄອສ') {
+        memberId = document.getElementById('custMemberId').value.trim();
+        courseUsed = document.getElementById('custCourseUsed').value.trim();
+        customerName = document.getElementById('custName').value.trim();
+        customerPhone = document.getElementById('custPhone').value.trim();
+        const miss = [
+          { id: 'custMemberId', v: memberId, l: 'ເລກລະຫັດສະມາຊິກ' }, { id: 'custCourseUsed', v: courseUsed, l: 'ຈໍານວນຄອສທີ່ໃຊ້' },
+          { id: 'custName', v: customerName, l: 'ຊື່ລູກຄ້າ' }, { id: 'custPhone', v: customerPhone, l: 'ເບີໂທ' }
+        ].filter(x => !x.v);
+        if (miss.length) {
+          miss.forEach(x => document.getElementById(x.id).classList.add('field-error'));
+          document.getElementById(miss[0].id).focus();
+          return showToast(`⚠️ ກະລຸນາກອກ: ${miss.map(x => x.l).join(', ')}`);
+        }
+      } else if (chkCustomerType === 'ວີໄອພີ') {
+        customerName = document.getElementById('custName').value.trim();
+        if (!customerName) { const el = document.getElementById('custName'); el.classList.add('field-error'); el.focus(); return showToast('⚠️ ກະລຸນາກອກຊື່ລູກຄ້າ VIP'); }
+      } else {
+        customerName = document.getElementById('walkinName').value.trim();
+        customerPhone = document.getElementById('walkinPhone').value.trim();
+      }
+      const rawTotal = getCartRawTotal(), netTotal = getCartNetTotal();
+      const payCashLak = Number(document.getElementById('payCashLak').value) || 0;
+      const payCashThb = Number(document.getElementById('payCashThb').value) || 0;
+      const payTransLak = Number(document.getElementById('payTransLak').value) || 0;
+      const payTransThb = Number(document.getElementById('payTransThb').value) || 0;
+      const paidLak = payCashLak + payTransLak + (payCashThb + payTransThb) * state.rate;
+      const dayBills = state.sales.filter(s => s.date === selectedDate).length + 1;
+      const billNo = `TR-${selectedDate.replace(/-/g, '').slice(2)}-${String(dayBills).padStart(3, '0')}`;
+      const sale = {
+        id: 'sale_' + Date.now(), billNo, date: selectedDate,
+        items: JSON.parse(JSON.stringify(cart)), rawTotal, netTotal,
+        customerType: chkCustomerType, memberId, courseUsed, customerName, customerPhone,
+        serviceStaff: [...chkServiceStaff], salesStaff: chkSalesStaff,
+        openCard: document.getElementById('optOpenCard').value.trim(),
+        freeMember: document.getElementById('optFreeMember').value.trim(),
+        payCashLak, payCashThb, payTransLak, payTransThb, paidLak, diffLak: paidLak - netTotal
+      };
+      state.sales.unshift(sale);
+      const staffList = sale.serviceStaff.length ? sale.serviceStaff : [state.staff[0] || 'ພະນັກງານ'];
+      const splitAmt = Math.round(sale.netTotal / staffList.length);
+      const svcSummary = sale.items.map(i => `${i.name} (${i.variant})`).join(' + ');
+      staffList.forEach(st => {
+        state.workLogs.unshift({
+          id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          saleId: sale.id, billNo: sale.billNo, date: sale.date, staff: st, service: svcSummary, amount: splitAmt
+        });
+      });
+      saveState();
+      // Always reset cart & special price
+      cart = []; cartSpecialPrice = null;
+      document.getElementById('cartSpecialPrice').value = '';
+      document.getElementById('chkSpecialPrice').value = '';
+      document.getElementById('clearCartSpecialBtn').classList.add('hidden');
+      chkCustomerType = 'ວອກອິນ';
+      renderSalesBox(); closeCheckoutModal(); openReceiptModal(sale);
+      showToast('✓ ບັນທຶກການຂາຍສຳເລັດ!');
+      if (state.autoSyncSheet && state.googleSheetUrl) syncToGoogleSheet(true);
+      if (state.autoPrintBt && btChar) printViaBluetooth(sale);
+    }
+    // =========================================================================
+    // 9. RECEIPT MODAL & BLUETOOTH THERMAL PRINTER (58mm & 80mm)
+    // =========================================================================
+    function setPaperSize(size) {
+      state.paperSize = size === '80' ? '80' : '58';
+      saveState(); applyPaperSizeUI();
+    }
+    function applyPaperSizeUI() {
+      const is58 = state.paperSize === '58';
+      const area = document.getElementById('receiptPrintArea');
+      if (area) { area.classList.toggle('thermal-58', is58); area.classList.toggle('thermal-80', !is58); }
+      const styleTag = document.getElementById('dynamicThermalPageStyle');
+      if (styleTag) styleTag.textContent = `@page { size: ${is58 ? '58mm' : '80mm'} auto; margin: 0; }`;
+      const s58 = document.getElementById('setPaper58'), s80 = document.getElementById('setPaper80');
+      if (s58 && s80) {
+        s58.className = `py-2 rounded-xl text-xs font-extrabold border-2 ${is58 ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-zinc-50 text-zinc-700 border-zinc-300'}`;
+        s80.className = `py-2 rounded-xl text-xs font-extrabold border-2 ${!is58 ? 'bg-[#111111] text-[#FFD000] border-[#111111]' : 'bg-zinc-50 text-zinc-700 border-zinc-300'}`;
+      }
+      const r58 = document.getElementById('rcpPaper58'), r80 = document.getElementById('rcpPaper80');
+      if (r58 && r80) {
+        r58.className = `px-2 py-1 rounded-md ${is58 ? 'bg-[#FFD000] text-[#111111]' : 'text-zinc-300'}`;
+        r80.className = `px-2 py-1 rounded-md ${!is58 ? 'bg-[#FFD000] text-[#111111]' : 'text-zinc-300'}`;
+      }
+      const btnBt = document.getElementById('btnPrintBtAction');
+      if (btnBt) btnBt.textContent = `🔵 ພິມ Bluetooth (${state.paperSize}mm)`;
+    }
+    function openReceiptModal(sale) {
+      currentReceiptSale = sale;
+      applyPaperSizeUI();
+      document.getElementById('rcpStoreName').textContent = state.store.name;
+      document.getElementById('rcpStoreAddress').textContent = state.store.address;
+      document.getElementById('rcpStoreTel').textContent = 'ໂທ: ' + state.store.tel;
+      document.getElementById('rcpBillNo').textContent = sale.billNo;
+      document.getElementById('rcpDate').textContent = sale.date;
+      document.getElementById('rcpCustType').textContent = sale.customerType;
+      document.getElementById('rcpStaff').textContent = (sale.serviceStaff || []).join(', ');
+      const info = [];
+      if (sale.customerName) info.push(`<div class="flex justify-between"><span>ລູກຄ້າ:</span><span class="font-bold">${esc(sale.customerName)}</span></div>`);
+      if (sale.customerPhone) info.push(`<div class="flex justify-between"><span>ເບີໂທ:</span><span>${esc(sale.customerPhone)}</span></div>`);
+      if (sale.memberId) info.push(`<div class="flex justify-between"><span>ລະຫັດ ສມຊ:</span><span class="font-bold">${esc(sale.memberId)}</span></div>`);
+      if (sale.courseUsed) info.push(`<div class="flex justify-between"><span>ຈຳນວນຄອສ:</span><span class="font-bold">${esc(sale.courseUsed)}</span></div>`);
+      if (sale.openCard) info.push(`<div class="flex justify-between"><span>ເປີດບັດ:</span><span>${esc(sale.openCard)}</span></div>`);
+      if (sale.freeMember) info.push(`<div class="flex justify-between"><span>ສມຊ ຟຣີ:</span><span>${esc(sale.freeMember)}</span></div>`);
+      document.getElementById('rcpCustInfo').innerHTML = info.join('');
+      document.getElementById('rcpItems').innerHTML = sale.items.map(i => `<div class="flex justify-between gap-2"><span class="flex-1">${esc(i.name)} (${esc(i.variant)}×${i.qty})</span><span class="font-bold shrink-0">${fmtLak(i.price * i.qty)}</span></div>`).join('');
+      const origRow = document.getElementById('rcpOrigRow');
+      if (sale.netTotal !== sale.rawTotal) { origRow.classList.remove('hidden'); document.getElementById('rcpOrigVal').textContent = fmtLak(sale.rawTotal); }
+      else origRow.classList.add('hidden');
+      document.getElementById('rcpNetLak').textContent = fmtLak(sale.netTotal);
+      const pays = [];
+      if (sale.payCashLak > 0) pays.push(`<div class="flex justify-between"><span>ສົດ (ກີບ):</span><span>${fmtLak(sale.payCashLak)}</span></div>`);
+      if (sale.payCashThb > 0) pays.push(`<div class="flex justify-between"><span>ສົດ (ບາດ):</span><span>${fmtThb(sale.payCashThb)}</span></div>`);
+      if (sale.payTransLak > 0) pays.push(`<div class="flex justify-between"><span>ໂອນ (ກີບ):</span><span>${fmtLak(sale.payTransLak)}</span></div>`);
+      if (sale.payTransThb > 0) pays.push(`<div class="flex justify-between"><span>ໂອນ (ບາດ):</span><span>${fmtThb(sale.payTransThb)}</span></div>`);
+      document.getElementById('rcpPayDetails').innerHTML = pays.join('');
+      const diff = (sale.diffLak !== undefined) ? sale.diffLak : 0;
+      document.getElementById('rcpChangeRow').innerHTML = diff >= 0
+        ? `<span>ເງິນທອນ:</span><span>${fmtLak(diff)}</span>`
+        : `<span class="text-red-600">ຍັງຄ້າງ:</span><span class="text-red-600">${fmtLak(Math.abs(diff))}</span>`;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+    function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
+    function saveAndCloseReceipt() {
+      if (currentReceiptSale) {
+        const exists = state.sales.some(s => s.id === currentReceiptSale.id);
+        if (!exists) {
+          state.sales.unshift(currentReceiptSale);
+        }
+        saveState();
+        if (currentTab === 'work') renderWorkTab();
+        if (currentTab === 'account') renderAccountTab();
+        if (state.googleSheetUrl) syncToGoogleSheet(true);
+        showToast(`✅ ບັນທຶກໃບບິນ ${currentReceiptSale.billNo} ສຳເລັດແລ້ວ!`);
+      }
+      closeReceiptModal();
+    }
+    function printReceipt() { document.body.classList.remove('printing-report'); window.print(); }
+    function onHeaderBtClick() { if (btChar) switchTab('settings'); else connectBluetoothPrinter(); }
+    function saveBtAutoPrint() { state.autoPrintBt = document.getElementById('setAutoPrintBt').checked; saveState(); }
+    function updateBluetoothUI() {
+      const ok = !!(btDevice && btDevice.gatt && btDevice.gatt.connected && btChar);
+      const pill = document.getElementById('headerBtPill');
+      const badge = document.getElementById('btStatusBadge');
+      const acts = document.getElementById('btConnectedActions');
+      const btn = document.getElementById('btnBtConnect');
+      if (ok) {
+        pill.className = 'shrink-0 bg-emerald-700 border border-emerald-400 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-white active:scale-95';
+        pill.textContent = '🟢 ເຊື່ອມ BT ແລ້ວ';
+        if (badge) { badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'; badge.textContent = `🟢 ${btDevice.name || 'Printer'}`; }
+        if (acts) acts.classList.remove('hidden');
+        if (btn) btn.textContent = '🔄 ປ່ຽນປິນເຕີ້ Bluetooth';
+      } else {
+        pill.className = 'shrink-0 bg-zinc-800 border border-zinc-600 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold text-white active:scale-95';
+        pill.textContent = '🔴 ຍັງບໍ່ເຊື່ອມ BT';
+        if (badge) { badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700'; badge.textContent = '🔴 ຍັງບໍ່ເຊື່ອມ'; }
+        if (acts) acts.classList.add('hidden');
+        if (btn) btn.textContent = '🔵 ເຊື່ອມຕໍ່ປິນເຕີ້ Bluetooth';
+      }
+    }
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) return showToast('⚠️ ບຣາວເຊີນີ້ບໍ່ຮອງຮັບ Web Bluetooth (ໃຊ້ RawBT ຫຼື ບັນທຶກຮູບ PNG ແທນ)');
+      try {
+        showToast('🔍 ກຳລັງຄົ້ນຫາປິນເຕີ້ Bluetooth...');
+        const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SERVICES });
+        const server = await device.gatt.connect();
+        let found = null;
+        const services = await server.getPrimaryServices().catch(() => []);
+        for (const svc of services) {
+          const chars = await svc.getCharacteristics().catch(() => []);
+          for (const ch of chars) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) { found = ch; break; }
+          }
+          if (found) break;
+        }
+        if (!found) { device.gatt.disconnect(); return showToast('⚠️ ບໍ່ພົບຊ່ອງທາງພິມໃນອຸປະກອນນີ້'); }
+        btDevice = device; btChar = found;
+        device.addEventListener('gattserverdisconnected', () => { btChar = null; updateBluetoothUI(); showToast('⚠️ ປິນເຕີ້ Bluetooth ຕັດການເຊື່ອມຕໍ່'); });
+        updateBluetoothUI();
+        showToast(`🟢 ເຊື່ອມຕໍ່ ${device.name || 'Bluetooth Printer'} ສຳເລັດ!`);
+      } catch (e) {
+        if (e && e.name !== 'NotFoundError') showToast('⚠️ ເຊື່ອມຕໍ່ Bluetooth ບໍ່ສຳເລັດ');
+      }
+    }
+    function disconnectBluetoothPrinter() {
+      if (btDevice && btDevice.gatt && btDevice.gatt.connected) btDevice.gatt.disconnect();
+      btDevice = null; btChar = null; updateBluetoothUI(); showToast('ຕັດການເຊື່ອມຕໍ່ແລ້ວ');
+    }
+    function renderReceiptToCanvas(sale, paperWidthMm) {
+      const is58 = String(paperWidthMm || state.paperSize) === '58';
+      const W = is58 ? 384 : 576;
+      const pad = is58 ? 10 : 16;
+      const fTitle = is58 ? 22 : 28;
+      const fBody = is58 ? 17 : 21;
+      const fSmall = is58 ? 15 : 18;
+      const tmp = document.createElement('canvas');
+      tmp.width = W; tmp.height = 1800;
+      const ctx = tmp.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, tmp.height);
+      ctx.fillStyle = '#000000'; ctx.textBaseline = 'top';
+      let y = 12;
+      const wrap = (text, maxW) => {
+        const s = String(text || '');
+        if (ctx.measureText(s).width <= maxW) return [s];
+        const out = []; let cur = '';
+        for (const ch of s) {
+          if (ctx.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; } else cur += ch;
+        }
+        if (cur) out.push(cur);
+        return out;
+      };
+      const drawCenter = (text, size, bold) => {
+        ctx.font = `${bold ? '800' : '600'} ${size}px "Noto Sans Lao", sans-serif`;
+        ctx.textAlign = 'center';
+        wrap(text, W - pad * 2).forEach(line => { ctx.fillText(line, W / 2, y); y += size + 6; });
+      };
+      const drawRow = (l, r, size, bold) => {
+        ctx.font = `${bold ? '800' : '600'} ${size}px "Noto Sans Lao", sans-serif`;
+        const maxL = W - pad * 2 - (r ? ctx.measureText(r).width + 10 : 0);
+        wrap(l, Math.max(80, maxL)).forEach((line, idx) => {
+          ctx.textAlign = 'left'; ctx.fillText(line, pad, y);
+          if (idx === 0 && r) { ctx.textAlign = 'right'; ctx.fillText(r, W - pad, y); }
+          y += size + 6;
+        });
+      };
+      const drawLine = () => {
+        y += 4; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke(); ctx.setLineDash([]); y += 10;
+      };
+      drawCenter(state.store.name, fTitle, true);
+      drawCenter(state.store.address, fSmall - 2, false);
+      drawCenter('ໂທ: ' + state.store.tel, fSmall - 2, false);
+      drawLine();
+      drawRow('ເລກບິນ:', sale.billNo, fSmall, true);
+      drawRow('ວັນທີ:', sale.date, fSmall, false);
+      drawRow('ປະເພດ:', sale.customerType, fSmall, true);
+      if (sale.customerName) drawRow('ລູກຄ້າ:', sale.customerName, fSmall, true);
+      if (sale.customerPhone) drawRow('ເບີໂທ:', sale.customerPhone, fSmall, false);
+      if (sale.memberId) drawRow('ລະຫັດ ສມຊ:', sale.memberId, fSmall, true);
+      if (sale.courseUsed) drawRow('ຈຳນວນຄອສ:', sale.courseUsed, fSmall, true);
+      if (sale.serviceStaff && sale.serviceStaff.length) drawRow('ພ/ງ ບໍລິການ:', sale.serviceStaff.join(', '), fSmall, false);
+      drawLine();
+      (sale.items || []).forEach(i => drawRow(`${i.name} (${i.variant}×${i.qty})`, fmtLak(i.price * i.qty), fSmall, false));
+      drawLine();
+      if (sale.netTotal !== sale.rawTotal) drawRow('ລາຄາປົກກະຕິ:', fmtLak(sale.rawTotal), fSmall, false);
+      drawRow('ຍອດສຸດທິ:', fmtLak(sale.netTotal), fBody + 2, true);
+      if (sale.payCashLak > 0) drawRow('ສົດ (ກີບ):', fmtLak(sale.payCashLak), fSmall, false);
+      if (sale.payCashThb > 0) drawRow('ສົດ (ບາດ):', fmtThb(sale.payCashThb), fSmall, false);
+      if (sale.payTransLak > 0) drawRow('ໂອນ (ກີບ):', fmtLak(sale.payTransLak), fSmall, false);
+      if (sale.payTransThb > 0) drawRow('ໂອນ (ບາດ):', fmtThb(sale.payTransThb), fSmall, false);
+      const diff = sale.diffLak || 0;
+      drawRow(diff >= 0 ? 'ເງິນທອນ:' : 'ຍັງຄ້າງ:', fmtLak(Math.abs(diff)), fSmall, true);
+      drawLine();
+      drawCenter('ຂອບໃຈທີ່ມາໃຊ້ບໍລິການ', fSmall, true);
+      drawCenter('Thank you for visiting Trio Beauty & Relax', fSmall - 2, false);
+      y += 28;
+      const out = document.createElement('canvas');
+      out.width = W; out.height = y;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#FFFFFF'; octx.fillRect(0, 0, W, y);
+      octx.drawImage(tmp, 0, 0);
+      return out;
+    }
+    function canvasToEscPosRaster(canvas) {
+      const w = canvas.width, h = canvas.height, bpr = Math.ceil(w / 8);
+      const data = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const head = [0x1B, 0x40, 0x1D, 0x76, 0x30, 0x00, bpr & 0xFF, (bpr >> 8) & 0xFF, h & 0xFF, (h >> 8) & 0xFF];
+      const foot = [0x1B, 0x64, 0x04, 0x1D, 0x56, 0x42, 0x00];
+      const out = new Uint8Array(head.length + bpr * h + foot.length);
+      out.set(head, 0);
+      let off = head.length;
+      for (let y = 0; y < h; y++) {
+        for (let bx = 0; bx < bpr; bx++) {
+          let b = 0;
+          for (let bit = 0; bit < 8; bit++) {
+            const x = bx * 8 + bit;
+            if (x < w) {
+              const idx = (y * w + x) * 4;
+              if (0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2] < 160) b |= (0x80 >> bit);
+            }
+          }
+          out[off++] = b;
+        }
+      }
+      out.set(foot, off);
+      return out;
+    }
+    async function printViaBluetooth(sale) {
+      if (!sale) return;
+      if (!btChar) { await connectBluetoothPrinter(); if (!btChar) return; }
+      try {
+        showToast(`🖨️ ກຳລັງພິມບິນ (${state.paperSize}mm)...`);
+        const bytes = canvasToEscPosRaster(renderReceiptToCanvas(sale, state.paperSize));
+        for (let i = 0; i < bytes.length; i += 100) {
+          const chunk = bytes.slice(i, i + 100);
+          if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
+          else await btChar.writeValue(chunk);
+          await new Promise(r => setTimeout(r, 20));
+        }
+        showToast('✓ ພິມບິນ Bluetooth ສຳເລັດ!');
+      } catch (e) { showToast('⚠️ ພິມ Bluetooth ບໍ່ສຳເລັດ'); }
+    }
+    function testBluetoothPrint() {
+      printViaBluetooth({
+        billNo: 'TEST-001', date: selectedDate, customerType: 'ວອກອິນ', customerName: 'ທົດສອບປິນເຕີ້',
+        serviceStaff: [state.staff[0] || 'ເປ້'],
+        items: [{ name: `ທົດສອບພິມພາສາລາວ ${state.paperSize}mm`, variant: '1 ຄັ້ງ', price: 150000, qty: 1 }],
+        rawTotal: 150000, netTotal: 150000, payCashLak: 150000, diffLak: 0
+      });
+    }
+    function printViaRawBT() {
+      if (!currentReceiptSale) return;
+      const bytes = canvasToEscPosRaster(renderReceiptToCanvas(currentReceiptSale, state.paperSize));
+      let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      window.location.href = 'rawbt:base64,' + btoa(bin);
+      showToast('📲 ກຳລັງສົ່ງໄປ RawBT...');
+    }
+    function saveReceiptPng() {
+      if (!currentReceiptSale) return;
+      const link = document.createElement('a');
+      link.download = `Trio_Receipt_${currentReceiptSale.billNo}_${state.paperSize}mm.png`;
+      link.href = renderReceiptToCanvas(currentReceiptSale, state.paperSize).toDataURL('image/png');
+      link.click();
+      showToast('✓ ບັນທຶກຮູບ PNG ສຳເລັດ!');
+    }
+    // =========================================================================
+    // 10. STAFF WORK TAB & ACCOUNTING TAB
+    // =========================================================================
+    function renderWorkTab() {
+      document.getElementById('workDateInput').value = selectedDate;
+      const dayLogs = state.workLogs.filter(w => w.date === selectedDate);
+      let totJobs = 0, totAmt = 0;
+      document.getElementById('workSummaryBody').innerHTML = state.staff.map(name => {
+        const logs = dayLogs.filter(w => w.staff === name);
+        const cnt = logs.length, amt = logs.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+        totJobs += cnt; totAmt += amt;
+        return `<tr><td class="px-2.5 py-2 font-extrabold">${esc(name)}</td><td class="px-1.5 py-2 text-center font-bold">${cnt} ຄັ້ງ</td><td class="px-2.5 py-2 text-right font-extrabold">${fmtLak(amt)}</td></tr>`;
+      }).join('');
+      document.getElementById('workSummaryFoot').innerHTML = `<tr><td class="px-2.5 py-2">ລວມທັງໝົດ</td><td class="px-1.5 py-2 text-center">${totJobs} ຄັ້ງ</td><td class="px-2.5 py-2 text-right">${fmtLak(totAmt)}</td></tr>`;
+      document.getElementById('workLogCount').textContent = `${dayLogs.length} ລາຍການ`;
+      document.getElementById('workLogList').innerHTML = dayLogs.length
+        ? dayLogs.map(w => `
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold">${esc(w.staff)} <span class="text-[10px] text-zinc-500">(${esc(w.billNo || '')})</span></div>
+                <div class="text-[11px] text-zinc-600 truncate">${esc(w.service)}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-extrabold">${fmtLak(w.amount)}</span>
+                <button onclick="deleteWorkLog('${w.id}')" class="text-red-500 font-bold">🗑️</button>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-center text-xs text-zinc-400 py-4 font-bold">ຍັງບໍ່ມີລາຍການຂຶ້ນວຽກ</div>`;
+    }
+    function deleteWorkLog(id) {
+      state.workLogs = state.workLogs.filter(w => w.id !== id);
+      saveState(); renderWorkTab();
+    }
+    function getDailyReportData(dateStr) {
+      const daySales = state.sales.filter(s => s.date === dateStr);
+      const dayLogs = state.workLogs.filter(w => w.date === dateStr);
+      const dayExps = state.expenses.filter(e => e.date === dateStr);
+      const rec = { cashLak: 0, cashThb: 0, transLak: 0, transThb: 0 };
+      let totalSalesLak = 0;
+      daySales.forEach(s => {
+        totalSalesLak += s.netTotal || 0;
+        rec.cashLak += s.payCashLak || 0; rec.cashThb += s.payCashThb || 0;
+        rec.transLak += s.payTransLak || 0; rec.transThb += s.payTransThb || 0;
+      });
+      const exp = { cashLak: 0, cashThb: 0, transLak: 0, transThb: 0 };
+      dayExps.forEach(e => { if (exp[e.channel] !== undefined) exp[e.channel] += e.amount || 0; });
+      const bal = { cashLak: rec.cashLak - exp.cashLak, cashThb: rec.cashThb - exp.cashThb, transLak: rec.transLak - exp.transLak, transThb: rec.transThb - exp.transThb };
+      const staffSummary = state.staff.map(name => {
+        const logs = dayLogs.filter(w => w.staff === name);
+        return { name, count: logs.length, amount: logs.reduce((s, w) => s + (Number(w.amount) || 0), 0) };
+      });
+      return { dateStr, daySales, dayLogs, dayExps, totalSalesLak, rec, exp, bal, staffSummary };
+    }
+    function renderAccountTab() {
+      const d = getDailyReportData(selectedDate);
+      document.getElementById('accDateInput').value = selectedDate;
+      document.getElementById('accTotalSalesLak').textContent = fmtLak(d.totalSalesLak);
+      document.getElementById('accTotalBills').textContent = `${d.daySales.length} ບິນ`;
+      document.getElementById('accRecCashLak').textContent = fmtLak(d.rec.cashLak);
+      document.getElementById('accRecCashThb').textContent = fmtThb(d.rec.cashThb);
+      document.getElementById('accRecTransLak').textContent = fmtLak(d.rec.transLak);
+      document.getElementById('accRecTransThb').textContent = fmtThb(d.rec.transThb);
+      document.getElementById('accBalCashLak').textContent = fmtLak(d.bal.cashLak);
+      document.getElementById('accBalCashThb').textContent = fmtThb(d.bal.cashThb);
+      document.getElementById('accBalTransLak').textContent = fmtLak(d.bal.transLak);
+      document.getElementById('accBalTransThb').textContent = fmtThb(d.bal.transThb);
+      const chMap = { cashLak: 'ສົດ(ກີບ)', cashThb: 'ສົດ(ບາດ)', transLak: 'ໂອນ(ກີບ)', transThb: 'ໂອນ(ບາດ)' };
+      document.getElementById('expenseList').innerHTML = d.dayExps.length
+        ? d.dayExps.map(e => `
+            <div class="flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-1.5 text-xs">
+              <div class="truncate pr-2"><span class="font-bold">${esc(e.title)}</span> <span class="text-[10px] text-zinc-500">(${chMap[e.channel]})</span></div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-extrabold text-red-600">-${e.channel.includes('Thb') ? fmtThb(e.amount) : fmtLak(e.amount)}</span>
+                <button onclick="deleteExpense('${e.id}')" class="text-zinc-400 hover:text-red-600">✕</button>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-center text-[11px] text-zinc-400 py-1">ຍັງບໍ່ມີຄ່າໃຊ້ຈ່າຍ</div>`;
+      document.getElementById('dailySalesList').innerHTML = d.daySales.length
+        ? d.daySales.map(s => `
+            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-1 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold">${esc(s.billNo)} <span class="bg-[#FFF9DB] border border-[#111111] px-1.5 py-0.5 rounded text-[10px]">${esc(s.customerType)}</span>${s.netTotal !== s.rawTotal ? ' <span class="bg-emerald-100 text-emerald-800 px-1 rounded text-[9px]">🏷️ ພິເສດ</span>' : ''}</span>
+                <span class="font-extrabold">${fmtLak(s.netTotal)}</span>
+              </div>
+              <div class="text-[11px] text-zinc-600">${esc(s.items.map(i => `${i.name} (${i.variant}×${i.qty})`).join(', '))}</div>
+              <div class="flex items-center justify-between text-[10px] text-zinc-500 pt-1 border-t border-zinc-200">
+                <span class="truncate pr-2">ພ/ງ: ${esc((s.serviceStaff || []).join(', '))}${s.customerName ? ' • ' + esc(s.customerName) : ''}${s.memberId ? ' (' + esc(s.memberId) + ')' : ''}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="viewSaleReceipt('${s.id}')" class="text-blue-600 font-extrabold">🧾 ໃບບິນ</button>
+                  <button onclick="confirmDeleteSale('${s.id}')" class="text-red-600 font-extrabold">🗑️</button>
+                </div>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-center text-xs text-zinc-400 py-4 font-bold">ຍັງບໍ່ມີລາຍການຂາຍ</div>`;
+    }
+    function addExpense() {
+      const title = document.getElementById('expTitle').value.trim();
+      const channel = document.getElementById('expPayType').value + document.getElementById('expCurrency').value;
+      const amount = Number(document.getElementById('expAmount').value) || 0;
+      if (!title || amount <= 0) return showToast('⚠️ ກະລຸນາໃສ່ລາຍລະອຽດ ແລະ ຈຳນວນເງິນ');
+      state.expenses.unshift({ id: 'exp_' + Date.now(), date: selectedDate, title, channel, amount });
+      saveState();
+      document.getElementById('expTitle').value = ''; document.getElementById('expAmount').value = '';
+      renderAccountTab(); showToast('✓ ບັນທຶກຄ່າໃຊ້ຈ່າຍແລ້ວ');
+    }
+    function deleteExpense(id) { state.expenses = state.expenses.filter(e => e.id !== id); saveState(); renderAccountTab(); }
+    function viewSaleReceipt(id) { const s = state.sales.find(x => x.id === id); if (s) openReceiptModal(s); }
+    function confirmDeleteSale(id) {
+      openConfirmModal('ຕ້ອງການລຶບບິນຂາຍນີ້ບໍ່?', () => {
+        state.sales = state.sales.filter(s => s.id !== id);
+        state.workLogs = state.workLogs.filter(w => w.saleId !== id);
+        saveState(); renderAccountTab(); showToast('✓ ລຶບແລ້ວ');
+      });
+    }
+    // =========================================================================
+    // 11. EXPORTS (GOOGLE SHEET, EXCEL .XLSX, A4 PDF)
+    // =========================================================================
+    function openGsheetModal() { document.getElementById('modalGsheetUrl').value = state.googleSheetUrl || ''; document.getElementById('gsheetModal').classList.remove('hidden'); }
+    function closeGsheetModal() { document.getElementById('gsheetModal').classList.add('hidden'); }
+    function saveGsheetSettings() {
+      state.googleSheetUrl = document.getElementById('setGsheetUrl').value.trim();
+      state.autoSyncSheet = document.getElementById('setAutoSyncSheet').checked;
+      saveState(); showToast('✓ ບັນທຶກ Google Sheet ແລ້ວ');
+    }
+    function saveGsheetUrlFromModal(andSync) {
+      const url = document.getElementById('modalGsheetUrl').value.trim();
+      if (!url) return showToast('⚠️ ກະລຸນາວາງ Web App URL');
+      state.googleSheetUrl = url; saveState(); document.getElementById('setGsheetUrl').value = url; closeGsheetModal();
+      if (andSync) syncToGoogleSheet(false); else showToast('✓ ບັນທຶກ URL ແລ້ວ');
+    }
+    function handleGoogleSheetExport() { if (!state.googleSheetUrl) openGsheetModal(); else syncToGoogleSheet(false); }
+    async function syncToGoogleSheet(silent) {
+      if (!state.googleSheetUrl) return;
+      if (!silent) showToast('⏳ ກຳລັງສົ່ງຂຶ້ນ Google Sheet...');
+      const d = getDailyReportData(selectedDate);
+      try {
+        await fetch(state.googleSheetUrl, {
+          method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ date: d.dateStr, storeName: state.store.name, rate: state.rate, sales: d.daySales, workLogs: d.dayLogs, expenses: d.dayExps })
+        });
+        if (!silent) showToast('✓ ສົ່ງຂຶ້ນ Google Sheet ສຳເລັດ!');
+      } catch (e) { if (!silent) showToast('⚠️ ສົ່ງຂໍ້ມູນບໍ່ສຳເລັດ'); }
+    }
+    function copyAppsScriptCode() {
+      const code = `function doPost(e){var ss=SpreadsheetApp.getActiveSpreadsheet(),d=JSON.parse(e.postData.contents);var s1=ss.getSheetByName('ສະຫຼຸບບັນຊີປະຈຳວັນ')||ss.insertSheet('ສະຫຼຸບບັນຊີປະຈຳວັນ');if(s1.getLastRow()===0)s1.appendRow(['ວັນທີ','ເລກບິນ','ປະເພດ','ລະຫັດ ສມຊ','ຈຳນວນຄອສ','ຊື່ລູກຄ້າ','ເບີໂທ','ລາຍການ','ພ/ງ','ຍອດສຸດທິ(ກີບ)','ສົດ(ກີບ)','ສົດ(ບາດ)','ໂອນ(ກີບ)','ໂອນ(ບາດ)']);(d.sales||[]).forEach(function(s){s1.appendRow([s.date,s.billNo,s.customerType,s.memberId||'',s.courseUsed||'',s.customerName||'',s.customerPhone||'',(s.items||[]).map(function(i){return i.name+'('+i.variant+'x'+i.qty+')'}).join('+'),(s.serviceStaff||[]).join(','),s.netTotal||0,s.payCashLak||0,s.payCashThb||0,s.payTransLak||0,s.payTransThb||0]);});var s2=ss.getSheetByName('ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ')||ss.insertSheet('ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ');if(s2.getLastRow()===0)s2.appendRow(['ວັນທີ','ເລກບິນ','ພະນັກງານ','ລາຍການ','ຍອດ(ກີບ)']);(d.workLogs||[]).forEach(function(w){s2.appendRow([w.date,w.billNo||'',w.staff,w.service,w.amount||0]);});var s3=ss.getSheetByName('ຄ່າໃຊ້ຈ່າຍ')||ss.insertSheet('ຄ່າໃຊ້ຈ່າຍ');if(s3.getLastRow()===0)s3.appendRow(['ວັນທີ','ລາຍລະອຽດ','ຊ່ອງທາງ','ຈຳນວນ']);(d.expenses||[]).forEach(function(x){s3.appendRow([x.date,x.title,x.channel,x.amount||0]);});return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);}`;
+      copyText(code, '✓ ຄັດລອກໂຄ້ດ Code.gs ແລ້ວ!');
+    }
+    function copyTsvForGsheet() {
+      const d = getDailyReportData(selectedDate);
+      const rows = [['ວັນທີ','ເລກບິນ','ປະເພດ','ລະຫັດ ສມຊ','ຈຳນວນຄອສ','ຊື່ລູກຄ້າ','ເບີໂທ','ລາຍການ','ພ/ງ','ຍອດສຸດທິ','ສົດ(ກີບ)','ສົດ(ບາດ)','ໂອນ(ກີບ)','ໂອນ(ບາດ)'].join('\t')];
+      d.daySales.forEach(s => rows.push([s.date, s.billNo, s.customerType, s.memberId || '', s.courseUsed || '', s.customerName || '', s.customerPhone || '', s.items.map(i => `${i.name}(${i.variant}x${i.qty})`).join('+'), (s.serviceStaff || []).join(','), s.netTotal || 0, s.payCashLak || 0, s.payCashThb || 0, s.payTransLak || 0, s.payTransThb || 0].join('\t')));
+      copyText(rows.join('\n'), '✓ ຄັດລອກ TSV ແລ້ວ!');
+      closeGsheetModal();
+    }
+    function exportExcelXlsx() {
+      if (typeof XLSX === 'undefined') return showToast('⚠️ ກຳລັງໂຫຼດລະບົບ Excel...');
+      const d = getDailyReportData(selectedDate), wb = XLSX.utils.book_new();
+      const s1 = [[state.store.name, 'ວັນທີ: ' + d.dateStr], [], ['ວັນທີ','ເລກບິນ','ປະເພດ','ລະຫັດ ສມຊ','ຈຳນວນຄອສ','ຊື່ລູກຄ້າ','ເບີໂທ','ລາຍການ','ພ/ງ','ຍອດສຸດທິ(ກີບ)','ສົດ(ກີບ)','ສົດ(ບາດ)','ໂອນ(ກີບ)','ໂອນ(ບາດ)']];
+      d.daySales.forEach(s => s1.push([s.date, s.billNo, s.customerType, s.memberId || '', s.courseUsed || '', s.customerName || '', s.customerPhone || '', s.items.map(i => `${i.name}(${i.variant}x${i.qty})`).join('+'), (s.serviceStaff || []).join(','), s.netTotal || 0, s.payCashLak || 0, s.payCashThb || 0, s.payTransLak || 0, s.payTransThb || 0]));
+      s1.push([], ['ສະຫຼຸບ','ສົດ(ກີບ)','ສົດ(ບາດ)','ໂອນ(ກີບ)','ໂອນ(ບາດ)'], ['ຍອດຮັບ', d.rec.cashLak, d.rec.cashThb, d.rec.transLak, d.rec.transThb], ['ຄ່າໃຊ້ຈ່າຍ', d.exp.cashLak, d.exp.cashThb, d.exp.transLak, d.exp.transThb], ['ຍັງເຫຼືອ', d.bal.cashLak, d.bal.cashThb, d.bal.transLak, d.bal.transThb]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), 'ສະຫຼຸບບັນຊີປະຈຳວັນ');
+      const s2 = [['ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ ' + d.dateStr], [], ['ຊື່ພະນັກງານ','ຈຳນວນຄັ້ງ','ຍອດ(ກີບ)']];
+      d.staffSummary.forEach(st => s2.push([st.name, st.count, st.amount]));
+      s2.push([], ['ວັນທີ','ເລກບິນ','ພະນັກງານ','ລາຍການ','ຍອດ(ກີບ)']);
+      d.dayLogs.forEach(w => s2.push([w.date, w.billNo || '', w.staff, w.service, w.amount || 0]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), 'ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ');
+      const s3 = [['ຄ່າໃຊ້ຈ່າຍ ' + d.dateStr], [], ['ວັນທີ','ລາຍລະອຽດ','ຊ່ອງທາງ','ຈຳນວນ']];
+      d.dayExps.forEach(e => s3.push([e.date, e.title, e.channel, e.amount || 0]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), 'ຄ່າໃຊ້ຈ່າຍ');
+      XLSX.writeFile(wb, `Trio_POS_${d.dateStr}.xlsx`);
+      showToast(`✓ ດາວໂຫຼດ Trio_POS_${d.dateStr}.xlsx ສຳເລັດ!`);
+    }
+    function openPdfReportModal() {
+      const d = getDailyReportData(selectedDate);
+      document.getElementById('pdfReportPrintArea').innerHTML = `
+        <div class="border-b-2 border-[#111111] pb-2 flex justify-between items-start">
+          <div><div class="text-base font-extrabold">${esc(state.store.name)}</div><div class="text-[11px] text-zinc-600">ລາຍງານສະຫຼຸບປະຈຳວັນ • ${esc(state.store.tel)}</div></div>
+          <div class="bg-[#111111] text-[#FFD000] px-2.5 py-1 rounded-lg text-[11px] font-extrabold">ວັນທີ: ${d.dateStr}</div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-[#FFF9DB] border border-[#111111] rounded-xl p-2"><div class="text-[10px]">ຍອດຂາຍລວມ</div><div class="font-extrabold">${fmtLak(d.totalSalesLak)}</div></div>
+          <div class="bg-zinc-50 border border-zinc-300 rounded-xl p-2"><div class="text-[10px]">ຈຳນວນບິນ</div><div class="font-extrabold">${d.daySales.length} ບິນ</div></div>
+          <div class="bg-zinc-50 border border-zinc-300 rounded-xl p-2"><div class="text-[10px]">ຍັງເຫຼືອ ສົດ</div><div class="text-[11px] font-extrabold">${fmtLak(d.bal.cashLak)} / ${fmtThb(d.bal.cashThb)}</div></div>
+          <div class="bg-zinc-50 border border-zinc-300 rounded-xl p-2"><div class="text-[10px]">ຍັງເຫຼືອ ໂອນ</div><div class="text-[11px] font-extrabold">${fmtLak(d.bal.transLak)} / ${fmtThb(d.bal.transThb)}</div></div>
+        </div>
+        <div>
+          <div class="font-extrabold mb-1">1. ລາຍການຂາຍປະຈຳວັນ</div>
+          <table class="w-full text-[10px] border border-zinc-300">
+            <thead class="bg-[#111111] text-[#FFD000]"><tr><th class="p-1">#</th><th class="p-1 text-left">ເລກບິນ</th><th class="p-1 text-left">ລູກຄ້າ</th><th class="p-1 text-left">ລາຍການ</th><th class="p-1 text-left">ພ/ງ</th><th class="p-1 text-right">ຍອດສຸດທິ</th></tr></thead>
+            <tbody>${d.daySales.length ? d.daySales.map((s, i) => `<tr class="border-b"><td class="p-1 text-center">${i + 1}</td><td class="p-1 font-bold">${esc(s.billNo)}</td><td class="p-1">${esc(s.customerType)} ${esc(s.customerName || '')}</td><td class="p-1">${esc(s.items.map(x => `${x.name}(${x.variant}×${x.qty})`).join(', '))}</td><td class="p-1">${esc((s.serviceStaff || []).join(', '))}</td><td class="p-1 text-right font-extrabold">${fmtLak(s.netTotal)}</td></tr>`).join('') : `<tr><td colspan="6" class="p-3 text-center text-zinc-400">ຍັງບໍ່ມີລາຍການ</td></tr>`}</tbody>
+          </table>
+        </div>
+        <div>
+          <div class="font-extrabold mb-1">2. ສະຫຼຸບພະນັກງານຂຶ້ນວຽກ</div>
+          <table class="w-full text-[11px] border border-zinc-300">
+            <thead class="bg-[#111111] text-[#FFD000]"><tr><th class="p-1.5 text-left">ຊື່ພະນັກງານ</th><th class="p-1.5 text-center">ຈຳນວນຄັ້ງ</th><th class="p-1.5 text-right">ຍອດ (ກີບ)</th></tr></thead>
+            <tbody>${d.staffSummary.map(st => `<tr class="border-b"><td class="p-1.5 font-bold">${esc(st.name)}</td><td class="p-1.5 text-center">${st.count} ຄັ້ງ</td><td class="p-1.5 text-right font-extrabold">${fmtLak(st.amount)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('pdfReportModal').classList.remove('hidden');
+    }
+    function closePdfReportModal() { document.getElementById('pdfReportModal').classList.add('hidden'); document.body.classList.remove('printing-report'); }
+    async function downloadPdfReport() {
+      if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') return showToast('⚠️ ກຳລັງໂຫຼດລະບົບ PDF...');
+      showToast('⏳ ກຳລັງສ້າງໄຟລ໌ PDF...');
+      const canvas = await html2canvas(document.getElementById('pdfReportPrintArea'), { scale: 2, useCORS: true });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgW = 194, imgH = (canvas.height * imgW) / canvas.width;
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 8, 8, imgW, imgH);
+      pdf.save(`Trio_Report_${selectedDate}.pdf`);
+      showToast('✓ ດາວໂຫຼດ PDF ສຳເລັດ!');
+    }
+    function printPdfReport() { document.body.classList.add('printing-report'); window.print(); setTimeout(() => document.body.classList.remove('printing-report'), 500); }
+    // =========================================================================
+    // 12. SETTINGS TAB
+    // =========================================================================
+    function renderSettingsTab() {
+      applyPaperSizeUI(); updateBluetoothUI();
+      document.getElementById('setAutoPrintBt').checked = !!state.autoPrintBt;
+      document.getElementById('setRate').value = state.rate;
+      document.getElementById('setStoreName').value = state.store.name;
+      document.getElementById('setStoreAddress').value = state.store.address;
+      document.getElementById('setStoreTel').value = state.store.tel;
+      document.getElementById('setGsheetUrl').value = state.googleSheetUrl || '';
+      document.getElementById('setAutoSyncSheet').checked = !!state.autoSyncSheet;
+      document.getElementById('settingsStaffList').innerHTML = state.staff.map(n => `<span class="inline-flex items-center gap-1.5 bg-zinc-100 border border-zinc-300 rounded-xl px-2.5 py-1 text-xs font-extrabold">${esc(n)}<button onclick="removeStaff('${esc(n)}')" class="text-red-500">✕</button></span>`).join('');
+      document.getElementById('addMenuCat').innerHTML = CATEGORIES.filter(c => c !== 'ທັງໝົດ').map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+    function saveStoreSettings() {
+      state.rate = Number(document.getElementById('setRate').value) || 700;
+      state.store.name = document.getElementById('setStoreName').value.trim() || state.store.name;
+      state.store.address = document.getElementById('setStoreAddress').value.trim();
+      state.store.tel = document.getElementById('setStoreTel').value.trim();
+      saveState(); updateHeader(); showToast('✓ ບັນທຶກຂໍ້ມູນຮ້ານແລ້ວ');
+    }
+    function addStaff() {
+      const el = document.getElementById('newStaffName'), n = el.value.trim();
+      if (!n) return;
+      if (!state.staff.includes(n)) { state.staff.push(n); saveState(); el.value = ''; renderSettingsTab(); showToast(`✓ ເພີ່ມ ${n} ແລ້ວ`); }
+    }
+    function removeStaff(n) {
+      if (state.staff.length <= 1) return showToast('⚠️ ຕ້ອງມີພະນັກງານຢ່າງໜ້ອຍ 1 ຄົນ');
+      state.staff = state.staff.filter(s => s !== n); saveState(); renderSettingsTab();
+    }
+    function addMenuItem() {
+      const lang = document.getElementById('addMenuLang').value, cat = document.getElementById('addMenuCat').value;
+      const name = document.getElementById('addMenuName').value.trim(), v = document.getElementById('addMenuVariant').value.trim() || '1 ຄັ້ງ';
+      const p = Number(document.getElementById('addMenuPrice').value) || 0;
+      if (!name || p <= 0) return showToast('⚠️ ກະລຸນາໃສ່ຊື່ ແລະ ລາຄາ');
+      const item = { id: 'm_' + Date.now(), cat, name, variants: [{ l: v, p }] };
+      if (lang === 'lao') state.menuLao.unshift(item); else state.menuEng.unshift(item);
+      saveState(); document.getElementById('addMenuName').value = ''; document.getElementById('addMenuPrice').value = '';
+      renderMenu(); showToast('✓ ເພີ່ມເມນູສຳເລັດ');
+    }
+    function confirmResetMenu() {
+      openConfirmModal('ຕ້ອງການຣີເຊັດເມນູທັງໝົດ 105 ລາຍການບໍ່?', () => {
+        state.menuLao = JSON.parse(JSON.stringify(DEFAULT_LAO_MENU));
+        state.menuEng = JSON.parse(JSON.stringify(DEFAULT_ENG_MENU));
+        saveState(); renderMenu(); showToast('✓ ຣີເຊັດເມນູ 105 ລາຍການແລ້ວ');
+      });
+    }
+    function backupDataJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Trio_POS_Backup_${selectedDate}.json`; a.click();
+      showToast('✓ ດາວໂຫຼດໄຟລ໌ສຳຮອງ JSON ແລ້ວ');
+    }
+    function confirmClearAllData() {
+      openConfirmModal('ຕ້ອງການລ້າງຂໍ້ມູນການຂາຍ, ຂຶ້ນວຽກ ແລະ ຄ່າໃຊ້ຈ່າຍທັງໝົດບໍ່?', () => {
+        state.sales = []; state.workLogs = []; state.expenses = [];
+        saveState(); showToast('✓ ລ້າງຂໍ້ມູນຂາຍທັງໝົດແລ້ວ');
+      });
+    }
+    // INIT
+    window.onload = function () {
+      loadState();
+      updateHeader();
+      renderCategoryTabs();
+      renderMenu();
+      renderSalesBox();
+    };
+  </script>
+</body>
+</html>
